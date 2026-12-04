@@ -383,6 +383,39 @@ struct EdgeRefreshComponentTests {
         #expect(scrollView.contentOffset.y == -56)
     }
 
+    @Test("顶部和底部控件在左右不对称的安全区内居中", arguments: [RefreshableEdge.top, .bottom])
+    func verticalControlCentersInHorizontalSafeArea(edge: RefreshableEdge) {
+        let scrollView = SafeAreaInsetScrollView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        scrollView.contentSize = CGSize(width: 640, height: 1200)
+        scrollView.contentInsetAdjustmentBehavior = .never
+        scrollView.contentOffset.x = 80
+        let style = MockStyle(extent: 44)
+        let presentations: [(RefreshablePresentation, RefreshableOverlayAnchor)] = [
+            (.contentInset, .viewport), (.overlay(), .viewport), (.overlay(), .contentBoundary),
+        ]
+
+        for (presentation, anchor) in presentations {
+            scrollView.safeAreaInsetOverride = UIEdgeInsets(top: 0, left: 44, bottom: 0, right: 0)
+            let options = RefreshableOptions(
+                placement: RefreshablePlacement(crossAxisInset: 8),
+                presentation: presentation,
+                overlayAnchor: anchor
+            )
+            scrollView.refreshable(edge == .top ? .refresh : .loadMore, for: edge, style: style, options: options) {}
+
+            let frame = style.view.convert(style.view.bounds, to: scrollView)
+            #expect(frame.minX == scrollView.bounds.minX + 52)
+            #expect(frame.maxX == scrollView.bounds.maxX - 8)
+
+            scrollView.safeAreaInsetOverride = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 44)
+            style.view.superview?.setNeedsLayout()
+            style.view.superview?.layoutIfNeeded()
+            let mirroredFrame = style.view.convert(style.view.bounds, to: scrollView)
+            #expect(mirroredFrame.minX == scrollView.bounds.minX + 8)
+            #expect(mirroredFrame.maxX == scrollView.bounds.maxX - 52)
+        }
+    }
+
     @Test("横向 edge 可以分离触发距离和刷新占位")
     func horizontalEdgeSeparatesTriggerDistanceFromDisplayExtent() {
         let scrollView = EdgeDraggingScrollView(frame: CGRect(x: 0, y: 0, width: 844, height: 390))

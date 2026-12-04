@@ -105,21 +105,15 @@ struct EdgeRefreshGeometry {
 
     func rendererFrame(in hostBounds: CGRect) -> CGRect {
         switch physicalEdge {
-        case .top:
-            let inset = clampedCrossAxisInset(for: hostBounds.width)
-            return CGRect(
-                x: inset,
-                y: clampedOuterSpacing(for: hostBounds.height),
-                width: max(hostBounds.width - inset * 2, 0),
-                height: displayExtent
-            )
-        case .bottom:
-            let inset = clampedCrossAxisInset(for: hostBounds.width)
+        case .top, .bottom:
+            let left = min(max(safeAreaInsets.left, 0), hostBounds.width)
+            let safeWidth = max(hostBounds.width - left - max(safeAreaInsets.right, 0), 0)
+            let inset = clampedCrossAxisInset(for: safeWidth)
             let outerSpacing = clampedOuterSpacing(for: hostBounds.height)
             return CGRect(
-                x: inset,
-                y: max(hostBounds.height - outerSpacing - displayExtent, 0),
-                width: max(hostBounds.width - inset * 2, 0),
+                x: left + inset,
+                y: physicalEdge == .top ? outerSpacing : max(hostBounds.height - outerSpacing - displayExtent, 0),
+                width: safeWidth - inset * 2,
                 height: displayExtent
             )
         case .left:
