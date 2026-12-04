@@ -7,23 +7,35 @@ import UIKit
 struct SystemNativeRefreshStyleTests {
     @Test("system native renderer 保留刷新状态和自定义 spinner")
     func systemNativeRenderer() throws {
-        let renderer = SystemNativeRefreshStyle().makeRenderer()
+        let renderer = SystemNativeRefreshStyle(texts: StyleTestTexts.top).makeRenderer()
 
         renderer.render(
             RefreshableStyleContext(state: .active, pullProgress: 1)
         )
 
-        #expect(renderer.view.accessibilityValue == "正在刷新")
-        #expect(renderer.view.containsVisibleLabel(text: "正在刷新..."))
+        #expect(renderer.view.accessibilityValue == "activeAccessibilityValue")
+        #expect(renderer.view.containsVisibleLabel(text: "active"))
         let spinner = try #require(
             renderer.view.firstSubview(className: "SegmentedRefreshSpinnerView")
         )
         #expect(spinner.layer.animation(forKey: "systemNativeSpin") != nil)
     }
 
+    @Test("仅展示应用提供的副标题", arguments: [nil, "", "Custom subtitle"] as [String?])
+    func optionalSubtitle(text: String?) {
+        let renderer = SystemNativeRefreshStyle(texts: StyleTestTexts.top, subtitleText: text).makeRenderer()
+        for state: RefreshState in [.active, .ending] {
+            renderer.render(RefreshableStyleContext(state: state, pullProgress: 1))
+            let visibleTexts = renderer.view.visibleLabelTexts
+            var expected = [state == .active ? "active" : "ending"]
+            if let text, !text.isEmpty { expected.append(text) }
+            #expect(visibleTexts == expected)
+        }
+    }
+
     @Test("pull hint 与 spinner 对齐并随拉动位置靠近")
     func pullHintTracksSpinnerPosition() throws {
-        let renderer = SystemNativeRefreshStyle().makeRenderer()
+        let renderer = SystemNativeRefreshStyle(texts: StyleTestTexts.top).makeRenderer()
         renderer.view.frame = CGRect(x: 0, y: 0, width: 320, height: 64)
         renderer.view.layoutIfNeeded()
 
@@ -53,7 +65,7 @@ struct SystemNativeRefreshStyleTests {
 
     @Test("pull hint 仅在阈值附近翻转并在刷新中收起")
     func pullHintFlipsNearThresholdAndHidesWhileActive() throws {
-        let renderer = SystemNativeRefreshStyle().makeRenderer()
+        let renderer = SystemNativeRefreshStyle(texts: StyleTestTexts.top).makeRenderer()
         let hint = try #require(
             renderer.view.descendant(identifier: "Refreshable.SystemNative.PullHint")
         )
@@ -80,6 +92,12 @@ struct SystemNativeRefreshStyleTests {
 }
 
 private extension UIView {
+    var visibleLabelTexts: [String] {
+        if isHidden { return [] }
+        if let label = self as? UILabel { return [label.text ?? ""] }
+        return subviews.flatMap(\.visibleLabelTexts)
+    }
+
     func descendant(identifier: String) -> UIView? {
         if accessibilityIdentifier == identifier { return self }
         for subview in subviews {

@@ -35,7 +35,7 @@
 - 加载期间显示 loading indicator，对应方向的 `contentInset` 自动增加
 - async 闭包返回后自动结束加载
 - 支持 `beginRefreshing(for:)` 与 `endRefreshing(for:)` 手动启停
-- 支持 `markNoMoreData(for:)` 标记无更多数据（显示终态文案，停止触发）
+- 支持 `markNoMoreData(for:)` 标记无更多数据（显示已配置的终态文案，停止触发）
 - 支持 `resetNoMoreData(for:)` 重置状态（如下拉刷新后重新允许加载）
 - 内容不足当前 edge 所在轴的视口时默认不触发加载，可通过 `allowsLoadMoreWhenContentFits` 开启
 - 支持运行时启用、禁用和移除指定边缘加载组件
@@ -52,16 +52,15 @@
 - `RefreshableStyleContext` 由组件创建并提供状态与归一化拖动进度
 - 通过 `setRefreshOperation(_:for:style:options:action:)` 传入自定义样式
 - 核心产品 `Refreshable` 保留默认 spinner、DefaultTop、DefaultBottom 和 SystemNative
-- Kinetic、Video 展示型样式由独立产品 `RefreshableStyles` 提供，并依赖核心产品
+- Kinetic、Capsule 展示型样式由独立产品 `RefreshableStyles` 提供，并依赖核心产品
 
 ### 3.5 默认 UI
 
 - 省略 `style:` 时，刷新和加载更多在 `.top`、`.bottom`、`.leading`、`.trailing` 都使用同一套分段式 spinner
 - 默认指示器没有箭头，不显示可见状态文案，并使用动态系统颜色适配深色模式
 - `RefreshableOptions.textConfiguration == nil` 时保持所有可见文案隐藏
-- `RefreshableTextConfiguration()` 启用按 edge、刷新/加载角色和状态区分的内置中文文案
-- 非 nil 配置中的状态字段只覆盖对应状态；nil 字段继续使用内置文案
-- 状态字段为空字符串 `""` 时，仅隐藏对应状态的可见文案
+- 调用方按状态提供可见文案。字段为 nil 或空字符串时隐藏该状态的文字
+- VoiceOver 可独立配置标签和各状态的朗读文案，省略状态朗读文案时使用该状态的可见文案
 - `textConfiguration` 只在省略 `style:` 时应用；显式传入的样式不读取该配置
 
 ### 3.6 通用性
@@ -108,43 +107,16 @@ RefreshableOptions(
 import UIKit
 import Refreshable
 
-// 启用所有内置中文文案
 @MainActor
-func enableBuiltInRefreshText(on scrollView: UIScrollView) {
+func configureRefreshText(on scrollView: UIScrollView) {
     let options = RefreshableOptions(
-        textConfiguration: RefreshableTextConfiguration()
+        textConfiguration: RefreshableTextConfiguration(
+            active: "正在同步...",
+            accessibilityLabel: "刷新",
+            activeAccessibilityValue: "正在同步"
+        )
     )
-    scrollView.setRefreshOperation(
-        .refresh,
-        for: .top,
-        options: options
-    ) {}
-}
-
-// 只覆盖 active；其他状态继续使用内置中文文案
-@MainActor
-func overrideActiveText(on scrollView: UIScrollView) {
-    let options = RefreshableOptions(
-        textConfiguration: RefreshableTextConfiguration(active: "正在同步...")
-    )
-    scrollView.setRefreshOperation(
-        .refresh,
-        for: .top,
-        options: options
-    ) {}
-}
-
-// 只隐藏 ending；其他状态继续使用内置中文文案
-@MainActor
-func hideEndingText(on scrollView: UIScrollView) {
-    let options = RefreshableOptions(
-        textConfiguration: RefreshableTextConfiguration(ending: "")
-    )
-    scrollView.setRefreshOperation(
-        .loadMore,
-        for: .bottom,
-        options: options
-    ) {}
+    scrollView.setRefreshOperation(.refresh, for: .top, options: options) {}
 }
 ```
 
@@ -202,7 +174,7 @@ style.view 的 alpha 由组件自动管理，idle 时完全不可见，拖拽时
 | triggered | 1 | 完全可见 |
 | active | 1 | 完全可见 |
 | ending | 保持 | 收起动画期间保持可见，回到 idle 后隐藏 |
-| noMoreData | 1 | 显示终态文案 |
+| noMoreData | 1 | 显示已配置的终态文案 |
 
 > 自定义 `RefreshableStyle` 无需手动管理 alpha，组件层自动处理。
 
@@ -210,25 +182,25 @@ style.view 的 alpha 由组件自动管理，idle 时完全不可见，拖拽时
 
 ### 省略 style 的统一默认控件
 
-| 状态 | 分段式 spinner | 默认可见文案 | 启用 `RefreshableTextConfiguration()` 后 |
-|------|----------------|--------------|------------------------------------------|
-| idle | 空进度，停止 | 隐藏 | 显示对应 edge / 角色的内置中文文案 |
-| pulling(p) | 跟随 p 填充，停止 | 隐藏 | 显示对应 edge / 角色的内置中文文案 |
-| triggered | 满进度，停止 | 隐藏 | 显示“释放刷新”或“释放加载” |
-| active | 满进度，旋转 | 隐藏 | 显示“正在刷新...”或“正在加载...” |
-| ending | 满进度，停止 | 隐藏 | 显示“刷新完成”或“加载完成” |
-| noMoreData | 空进度，停止 | 隐藏 | 加载更多显示“没有更多数据” |
+| 状态 | 分段式 spinner | 可见文案字段 |
+|------|----------------|--------------|
+| idle | 空进度，停止 | `idle` |
+| pulling(p) | 跟随 p 填充，停止 | `pulling` |
+| triggered | 满进度，停止 | `triggered` |
+| active | 满进度，旋转 | `active` |
+| ending | 满进度，停止 | `ending` |
+| noMoreData | 空进度，停止 | `noMoreData` |
 
-统一默认控件没有箭头。其文案解析规则为：非 nil 状态字段覆盖该状态，nil 字段保留内置中文文案，空字符串仅隐藏该状态。
+默认控件仅在调用方提供非空 `noMoreData` 可见文案时为终态保留边距。
 
 ### 显式样式
 
-`ClassicTopRefreshStyle`、`ClassicBottomLoadMoreStyle` 和 `SystemNativeRefreshStyle` 仍可显式传入，并保留原有行为：
+`ClassicTopRefreshStyle`、`ClassicBottomLoadMoreStyle` 和 `SystemNativeRefreshStyle` 使用应用提供的状态及无障碍文案。
 
 ```swift
-scrollView.setRefreshOperation(.refresh, for: .top, style: ClassicTopRefreshStyle()) {}
-scrollView.setRefreshOperation(.loadMore, for: .bottom, style: ClassicBottomLoadMoreStyle()) {}
-scrollView.setRefreshOperation(.refresh, for: .top, style: SystemNativeRefreshStyle()) {}
+scrollView.setRefreshOperation(.refresh, for: .top, style: ClassicTopRefreshStyle(texts: topTexts)) {}
+scrollView.setRefreshOperation(.loadMore, for: .bottom, style: ClassicBottomLoadMoreStyle(texts: bottomTexts)) {}
+scrollView.setRefreshOperation(.refresh, for: .top, style: SystemNativeRefreshStyle(texts: topTexts)) {}
 ```
 
 `RefreshableOptions.textConfiguration` 只供省略 `style:` 的统一默认控件使用。显式传入上述样式或任意自定义 `RefreshableStyle` 时，该字段不会改变样式行为。
@@ -298,7 +270,7 @@ Refreshable/
 │           └── SystemNativeRefreshStyle.swift
 ├── Sources/RefreshableStyles/
 │   ├── KineticRefreshStyle.swift
-│   └── VideoRefreshStyles.swift
+│   └── CapsuleRefreshStyles.swift
 ├── Tests/RefreshableTests/
 ├── Tests/RefreshableStylesTests/
 └── Demo/
@@ -316,7 +288,7 @@ Refreshable/
 - Geometry：四个物理方向、reveal、host/renderer frame、安全区、bounds/contentSize/RTL 变化
 - Renderer：独立 UIView/状态、Reduce Motion 和动态颜色
 - 生命周期：controller、scroll view、component、renderer 可释放，存储闭包使用弱捕获
-- UI：四方向真实拖拽、默认无文案、内置文案、noMoreData/reset 和两套自定义样式
+- UI：四方向真实拖拽、默认无文案、示例文案、noMoreData/reset 和两套自定义样式
 - CI 使用官方 `macos-26`，执行核心/样式单测、iOS 13 generic Release 编译、Demo Swift 6 build-for-testing、UI smoke/full 测试和两产品 API baseline 检查
 
 ## 12. Demo 示例
@@ -325,7 +297,7 @@ Refreshable/
 |------|---------|---------|
 | TableView Demo | UITableView | 下拉刷新 20 条文本 + 上拉分页加载 15 条/页，3 页后 noMoreData |
 | CollectionView Demo | UICollectionView | 3 列彩色方块网格，下拉刷新 18 个 + 上拉加载 12 个/页，3 页后 noMoreData |
-| 默认刷新控件预览 | UIScrollView | 从“样式”页点击右上角“默认预览”进入；可切换上、下、左、右四个方向、刷新/加载更多角色，并开关内置文案 |
+| 默认刷新控件预览 | UIScrollView | 从“样式”页点击右上角“默认预览”进入；可切换上、下、左、右四个方向、刷新/加载更多角色，并开关示例文案 |
 
 ## 13. 非需求（明确不做）
 

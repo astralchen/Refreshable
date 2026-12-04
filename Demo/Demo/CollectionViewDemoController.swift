@@ -108,7 +108,8 @@ final class CollectionViewDemoController: UIViewController, UICollectionViewData
             for: .top,
             options: RefreshableOptions(
                 triggerDistance: 72,
-                animationDuration: 0.3
+                animationDuration: 0.3,
+                textConfiguration: DemoRefreshTexts.indicator(.refresh, at: .top)
             )
         ) { [weak self] in
             try? await Task.sleep(
@@ -127,7 +128,8 @@ final class CollectionViewDemoController: UIViewController, UICollectionViewData
             options: RefreshableOptions(
                 animationDuration: 0.28,
                 automaticTriggerDistance: 120,
-                placement: RefreshablePlacement(contentSpacing: 0)
+                placement: RefreshablePlacement(contentSpacing: 0),
+                textConfiguration: DemoRefreshTexts.indicator(.loadMore, at: .bottom)
             )
         ) { [weak self] in
             try? await Task.sleep(nanoseconds: self?.loadMoreActionDurationNanoseconds ?? 700_000_000)

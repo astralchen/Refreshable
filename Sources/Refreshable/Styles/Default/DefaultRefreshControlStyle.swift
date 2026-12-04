@@ -4,7 +4,6 @@ import UIKit
 final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataInsetProviding {
     let extent: CGFloat
     private let edge: RefreshableEdge
-    private let role: RefreshableOperation
     private let textConfiguration: RefreshableTextConfiguration?
     private let accessibilityEnvironmentProvider: @MainActor () -> RefreshStyleAccessibilityEnvironment
     private let accessibilityNotificationCenter: NotificationCenter?
@@ -20,8 +19,7 @@ final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataI
     }
 
     var reservesInsetForNoMoreData: Bool {
-        guard let textConfiguration else { return false }
-        return textConfiguration.noMoreData != ""
+        textConfiguration?.noMoreData?.isEmpty == false
     }
 
     init(
@@ -33,12 +31,11 @@ final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataI
         accessibilityNotificationCenter: NotificationCenter = .default
     ) {
         self.edge = edge
-        self.role = role
         self.textConfiguration = textConfiguration
         if edge == .top && role == .refresh {
             self.extent = 60
         } else {
-            self.extent = textConfiguration != nil && edge.axis == .horizontal ? 72 : 54
+            self.extent = edge.axis == .horizontal && textConfiguration?.hasVisibleText == true ? 72 : 54
         }
 
         if let accessibilityEnvironment {
@@ -53,7 +50,6 @@ final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataI
     func makeRenderer() -> any RefreshableStyleRenderer {
         DefaultRefreshControlRenderer(
             edge: edge,
-            role: role,
             textConfiguration: textConfiguration,
             extent: extent,
             accessibilityEnvironmentProvider: accessibilityEnvironmentProvider,
@@ -66,7 +62,6 @@ final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataI
 private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
     let view = UIView()
     private let edge: RefreshableEdge
-    private let role: RefreshableOperation
     private let textConfiguration: RefreshableTextConfiguration?
     private let extent: CGFloat
     private let accessibilityEnvironmentProvider: @MainActor () -> RefreshStyleAccessibilityEnvironment
@@ -80,14 +75,12 @@ private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
 
     init(
         edge: RefreshableEdge,
-        role: RefreshableOperation,
         textConfiguration: RefreshableTextConfiguration?,
         extent: CGFloat,
         accessibilityEnvironmentProvider: @escaping @MainActor () -> RefreshStyleAccessibilityEnvironment,
         accessibilityNotificationCenter: NotificationCenter?
     ) {
         self.edge = edge
-        self.role = role
         self.textConfiguration = textConfiguration
         self.extent = extent
         self.accessibilityEnvironmentProvider = accessibilityEnvironmentProvider
@@ -134,10 +127,8 @@ private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
 
     private func setupUI() {
         view.backgroundColor = .clear
-        view.isAccessibilityElement = true
         view.accessibilityIdentifier = "Refreshable.DefaultIndicator"
         view.accessibilityLabel = textConfiguration?.accessibilityLabel
-            ?? (role == .refresh ? "刷新" : "加载更多")
 
         spinnerView.translatesAutoresizingMaskIntoConstraints = false
 
@@ -194,72 +185,34 @@ private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
     }
 
     private func updateText(for state: RefreshState) {
-        let builtInText = builtInText(for: state)
-        let override = textOverride(for: state)
-        let resolvedText = override ?? builtInText
-
-        label.text = resolvedText
-        label.isHidden = textConfiguration == nil || resolvedText.isEmpty
-
-        if let override, !override.isEmpty {
-            view.accessibilityValue = override
-        } else {
-            view.accessibilityValue = builtInAccessibilityValue(for: state)
-        }
-    }
-
-    private func textOverride(for state: RefreshState) -> String? {
+        let text: String?
+        let accessibilityValue: String?
         switch state {
         case .idle:
-            textConfiguration?.idle
+            text = textConfiguration?.idle
+            accessibilityValue = textConfiguration?.idleAccessibilityValue
         case .pulling:
-            textConfiguration?.pulling
+            text = textConfiguration?.pulling
+            accessibilityValue = textConfiguration?.pullingAccessibilityValue
         case .triggered:
-            textConfiguration?.triggered
+            text = textConfiguration?.triggered
+            accessibilityValue = textConfiguration?.triggeredAccessibilityValue
         case .active:
-            textConfiguration?.active
+            text = textConfiguration?.active
+            accessibilityValue = textConfiguration?.activeAccessibilityValue
         case .ending:
-            textConfiguration?.ending
+            text = textConfiguration?.ending
+            accessibilityValue = textConfiguration?.endingAccessibilityValue
         case .noMoreData:
-            textConfiguration?.noMoreData
+            text = textConfiguration?.noMoreData
+            accessibilityValue = textConfiguration?.noMoreDataAccessibilityValue
         }
-    }
 
-    private func builtInText(for state: RefreshState) -> String {
-        switch state {
-        case .idle, .pulling:
-            switch (role, edge) {
-            case (.refresh, .top):
-                "下拉刷新"
-            case (.refresh, .bottom):
-                "上拉刷新"
-            case (.refresh, .leading), (.refresh, .trailing):
-                "拖动刷新"
-            case (.loadMore, .top):
-                "下拉加载"
-            case (.loadMore, .bottom):
-                "上拉加载更多"
-            case (.loadMore, .leading), (.loadMore, .trailing):
-                "拖动加载"
-            }
-        case .triggered:
-            role == .refresh ? "释放刷新" : "释放加载"
-        case .active:
-            role == .refresh ? "正在刷新..." : "正在加载..."
-        case .ending:
-            role == .refresh ? "刷新完成" : "加载完成"
-        case .noMoreData:
-            role == .refresh ? "刷新完成" : "没有更多数据"
-        }
-    }
-
-    private func builtInAccessibilityValue(for state: RefreshState) -> String {
-        switch state {
-        case .active:
-            role == .refresh ? "正在刷新" : "正在加载"
-        default:
-            builtInText(for: state)
-        }
+        label.text = text
+        label.isHidden = text?.isEmpty != false
+        let spokenText = accessibilityValue ?? text
+        view.accessibilityValue = spokenText?.isEmpty == false ? spokenText : nil
+        view.isAccessibilityElement = view.accessibilityLabel?.isEmpty == false || view.accessibilityValue != nil
     }
 
     private func clamp(_ value: CGFloat) -> CGFloat {
@@ -278,5 +231,11 @@ private final class DefaultRefreshControlNotificationObservation: @unchecked Sen
 
     deinit {
         center.removeObserver(observer)
+    }
+}
+
+private extension RefreshableTextConfiguration {
+    var hasVisibleText: Bool {
+        [idle, pulling, triggered, active, ending, noMoreData].contains { $0?.isEmpty == false }
     }
 }

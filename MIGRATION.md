@@ -28,6 +28,23 @@ scrollView.setRefreshOperation(
 
 `style` 可以省略。此时内部 coordinator 会根据 `operation + edge` 选择默认控件，并继续应用 `RefreshableOptions.textConfiguration`。
 
+## 胶囊样式重命名
+
+| 原类型 | 新类型 |
+|---|---|
+| `VideoTopRefreshStyle` | `RefreshableStyles.CapsuleTopRefreshStyle` |
+| `VideoBottomLoadMoreStyle` | `RefreshableStyles.CapsuleBottomLoadMoreStyle` |
+| `VideoTopRefreshTexts` | `Refreshable.TopRefreshTexts` |
+| `VideoBottomLoadMoreTexts` | `Refreshable.BottomLoadMoreTexts` |
+
+显式构造文案时引入 `Refreshable`。状态字段和初始化参数标签沿用原写法。
+
+## 将状态文案迁移到应用
+
+- 使用 Classic、SystemNative、Kinetic 或 Capsule 样式时，在原构造调用中传入 `texts:`，并为对应的文本类型提供各状态的可见文案和 VoiceOver 文案。SystemNative 的副标题参数由 `lastUpdatedText:` 更名为 `subtitleText:`，省略时隐藏副标题。
+- 使用默认 spinner 时，把需要显示的状态文本传入 `RefreshableOptions.textConfiguration`。原先用 `RefreshableTextConfiguration()` 开启中文文案的调用需要填入具体文本。
+- 纯指示器界面需要 VoiceOver 时，可只传 `accessibilityLabel` 和各状态的 `…AccessibilityValue`。示例见 [Demo 文案配置](Demo/Demo/DemoRefreshTexts.swift)。
+
 ## API 映射
 
 | v1 职责 | v2 写法 |

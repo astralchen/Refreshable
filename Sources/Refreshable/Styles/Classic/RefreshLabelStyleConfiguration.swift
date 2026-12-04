@@ -53,7 +53,7 @@ public struct RefreshLabelStyleConfiguration {
 }
 
 /// 顶部下拉刷新样式的可见文案和 VoiceOver 文案。
-public struct TopRefreshTexts {
+public struct TopRefreshTexts: Equatable {
     /// 空闲状态显示的文案。
     public var idle: String
 
@@ -102,17 +102,17 @@ public struct TopRefreshTexts {
     ///   - activeAccessibilityValue: 刷新中状态的无障碍值。
     ///   - endingAccessibilityValue: 结束状态的无障碍值。
     public init(
-        idle: String = "下拉刷新",
-        pulling: String = "下拉刷新",
-        triggered: String = "释放刷新",
-        active: String = "正在刷新...",
-        ending: String = "刷新完成",
-        accessibilityLabel: String = "刷新",
-        idleAccessibilityValue: String = "未刷新",
-        pullingAccessibilityValue: String = "下拉中",
-        triggeredAccessibilityValue: String = "释放刷新",
-        activeAccessibilityValue: String = "正在刷新",
-        endingAccessibilityValue: String = "刷新完成"
+        idle: String,
+        pulling: String,
+        triggered: String,
+        active: String,
+        ending: String,
+        accessibilityLabel: String,
+        idleAccessibilityValue: String,
+        pullingAccessibilityValue: String,
+        triggeredAccessibilityValue: String,
+        activeAccessibilityValue: String,
+        endingAccessibilityValue: String
     ) {
         self.idle = idle
         self.pulling = pulling
@@ -129,7 +129,7 @@ public struct TopRefreshTexts {
 }
 
 /// 底部上拉加载更多样式的可见文案和 VoiceOver 文案。
-public struct BottomLoadMoreTexts {
+public struct BottomLoadMoreTexts: Equatable {
     /// 空闲状态显示的文案。
     public var idle: String
 
@@ -186,19 +186,19 @@ public struct BottomLoadMoreTexts {
     ///   - endingAccessibilityValue: 结束状态的无障碍值。
     ///   - noMoreDataAccessibilityValue: 没有更多数据状态的无障碍值。
     public init(
-        idle: String = "上拉加载更多",
-        pulling: String = "上拉加载更多",
-        triggered: String = "释放加载",
-        active: String = "正在加载...",
-        ending: String = "加载完成",
-        noMoreData: String = "没有更多数据",
-        accessibilityLabel: String = "加载更多",
-        idleAccessibilityValue: String = "未加载",
-        pullingAccessibilityValue: String = "上拉中",
-        triggeredAccessibilityValue: String = "释放加载",
-        activeAccessibilityValue: String = "正在加载",
-        endingAccessibilityValue: String = "加载完成",
-        noMoreDataAccessibilityValue: String = "没有更多数据"
+        idle: String,
+        pulling: String,
+        triggered: String,
+        active: String,
+        ending: String,
+        noMoreData: String,
+        accessibilityLabel: String,
+        idleAccessibilityValue: String,
+        pullingAccessibilityValue: String,
+        triggeredAccessibilityValue: String,
+        activeAccessibilityValue: String,
+        endingAccessibilityValue: String,
+        noMoreDataAccessibilityValue: String
     ) {
         self.idle = idle
         self.pulling = pulling

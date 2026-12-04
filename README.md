@@ -11,7 +11,7 @@ dependencies: [
 ]
 ```
 
-App target 至少依赖 `Refreshable`；需要 Kinetic 或 Video 样式时，再加入 `RefreshableStyles`。
+App target 至少依赖 `Refreshable`；需要 Kinetic 或 Capsule 样式时，再加入 `RefreshableStyles`。
 
 ## 快速上手
 
@@ -113,17 +113,13 @@ scrollView.setRefreshOperation(
 ) {}
 ```
 
-- `textConfiguration == nil`：隐藏所有可见文案
-- `RefreshableTextConfiguration()`：启用内置中文文案
-- 非 nil 字段覆盖对应状态，nil 字段继续使用内置值
-- 空字符串只隐藏对应状态
-- 显式传入 style 时不读取 `textConfiguration`
+默认控件只显示调用方为当前状态提供的非空文本。上例只在 `.active` 显示“正在同步…”。VoiceOver 默认朗读可见文本，也可以用 `accessibilityLabel` 和各状态的 `…AccessibilityValue` 单独配置。只提供朗读文案时，界面仍只显示 spinner。
 
-内置显式样式仍可直接安装：
+显式样式在初始化时接收应用提供的 `texts`。例如，以下调用分别使用应用配置的 `TopRefreshTexts` 和 `BottomLoadMoreTexts`。
 
 ```swift
-scrollView.setRefreshOperation(.refresh, for: .top, style: SystemNativeRefreshStyle()) {}
-scrollView.setRefreshOperation(.loadMore, for: .bottom, style: ClassicBottomLoadMoreStyle()) {}
+scrollView.setRefreshOperation(.refresh, for: .top, style: SystemNativeRefreshStyle(texts: topTexts)) {}
+scrollView.setRefreshOperation(.loadMore, for: .bottom, style: ClassicBottomLoadMoreStyle(texts: bottomTexts)) {}
 ```
 
 ## 自定义样式
@@ -167,7 +163,7 @@ scrollView.setRefreshOperation(
 
 组件自动管理 renderer view 的 alpha。自定义样式应按 `view.bounds` 布局；host 几何、安全区、RTL 和间距由组件层处理。
 
-`RefreshableStyles` 提供展示型样式：
+`RefreshableStyles` 提供 Kinetic 和 Capsule 展示型样式。下例中的 `kineticTexts` 是应用创建的 `KineticRefreshTexts`。完整配置见 [Demo 文案示例](Demo/Demo/DemoRefreshTexts.swift)。
 
 ```swift
 import Refreshable
@@ -176,7 +172,7 @@ import RefreshableStyles
 scrollView.setRefreshOperation(
     .refresh,
     for: .top,
-    style: KineticRefreshStyle()
+    style: KineticRefreshStyle(texts: kineticTexts)
 ) {}
 ```
 

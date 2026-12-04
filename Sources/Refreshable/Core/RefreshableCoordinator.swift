@@ -6,10 +6,10 @@ import UIKit
 /// 两种操作都可以配置在任一边缘。调用 `setRefreshOperation(_:for:style:options:action:)` 时，
 /// 用 `for:` 指定边缘，在 `action` 闭包中获取数据并更新界面。
 public enum RefreshableOperation: Sendable, Equatable {
-    /// 获取最新数据以更新当前内容，例如下拉刷新列表。
+    /// 更新当前内容。
     case refresh
 
-    /// 加载后续内容，例如获取列表的下一页。到达最后一页时，可调用
+    /// 加载后续内容。没有更多内容时，可调用
     /// `markNoMoreData(for:)` 暂停该边缘的加载，直到调用 `resetNoMoreData(for:)` 恢复。
     case loadMore
 }

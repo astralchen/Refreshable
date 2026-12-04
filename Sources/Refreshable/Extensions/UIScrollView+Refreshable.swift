@@ -104,7 +104,7 @@ extension UIScrollView {
 
     /// 将指定边缘的加载更多操作标记为没有更多数据。
     ///
-    /// 获取最后一页后调用此方法。该边缘进入 `.noMoreData` 状态，
+    /// 确认没有更多内容可加载时调用此方法。该边缘进入 `.noMoreData` 状态，
     /// 直到调用 `resetNoMoreData(for:)` 或替换操作。此方法仅适用于 `.loadMore`。
     ///
     /// - Parameter edge: 已配置加载更多操作的边缘。

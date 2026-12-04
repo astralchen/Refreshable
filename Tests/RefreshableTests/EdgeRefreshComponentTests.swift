@@ -743,7 +743,7 @@ struct EdgeRefreshComponentTests {
         #expect(scrollView.contentOffset == CGPoint(x: 17, y: 132))
     }
 
-    @Test("overlay 锁定全屏视频下拉时不把内容推到 safe area 下方")
+    @Test("overlay 锁定全屏内容下拉时不把内容推到 safe area 下方")
     func overlayLockDoesNotMoveFullscreenTopContentBelowSafeArea() throws {
         let scrollView = SafeAreaInsetScrollView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         scrollView.contentInsetAdjustmentBehavior = .never

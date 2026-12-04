@@ -58,7 +58,7 @@ final class VideoFeedDemoController: UIViewController, UICollectionViewDataSourc
         collectionView.setRefreshOperation(
             .refresh,
             for: .top,
-            style: VideoTopRefreshStyle(),
+            style: CapsuleTopRefreshStyle(texts: DemoRefreshTexts.videoTop),
             options: RefreshableOptions(
                 triggerDistance: refreshTriggerDistance,
                 presentation: .overlay(spacing: refreshOverlayTopSpacing, locksContentOffset: true)
@@ -80,7 +80,7 @@ final class VideoFeedDemoController: UIViewController, UICollectionViewDataSourc
         collectionView.setRefreshOperation(
             .loadMore,
             for: .bottom,
-            style: VideoBottomLoadMoreStyle(extent: loadMoreTriggerDistance),
+            style: CapsuleBottomLoadMoreStyle(extent: loadMoreTriggerDistance, texts: DemoRefreshTexts.videoBottom),
             options: RefreshableOptions(
                 triggerDistance: loadMoreTriggerDistance,
                 animationDuration: 0.24,

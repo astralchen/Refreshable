@@ -215,12 +215,13 @@ final class DefaultRefreshControlPreviewController: UIViewController {
             canvas.removeRefreshable(for: edge)
         }
 
+        let operation: RefreshableOperation = selectedRole == .refresh ? .refresh : .loadMore
         selectedState = .idle
         let options = RefreshableOptions(
             animationDuration: Self.componentAnimationDuration,
             allowsLoadMoreWhenContentFits: true,
             automaticTriggerDistance: nil,
-            textConfiguration: textSwitch.isOn ? RefreshableTextConfiguration() : nil,
+            textConfiguration: DemoRefreshTexts.indicator(operation, at: selectedEdge, showsText: textSwitch.isOn),
             onStateChange: { [weak self] state in
                 self?.selectedState = state
                 self?.updateStatus()
@@ -234,7 +235,6 @@ final class DefaultRefreshControlPreviewController: UIViewController {
         previewCompletion = completion?.continuation
         let completionStream = completion?.stream
 
-        let operation: RefreshableOperation = selectedRole == .refresh ? .refresh : .loadMore
         canvas.setRefreshOperation(
             operation,
             for: selectedEdge,

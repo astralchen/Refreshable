@@ -250,7 +250,8 @@ final class HorizontalEdgeDemoController: UIViewController, UICollectionViewData
     private func installEdgeControls() {
         collectionView.setRefreshOperation(
             .refresh,
-            for: .leading
+            for: .leading,
+            options: RefreshableOptions(textConfiguration: DemoRefreshTexts.indicator(.refresh, at: .leading))
         ) { [weak self] in
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             await MainActor.run {
@@ -265,7 +266,10 @@ final class HorizontalEdgeDemoController: UIViewController, UICollectionViewData
         collectionView.setRefreshOperation(
             .loadMore,
             for: .trailing,
-            options: RefreshableOptions(allowsLoadMoreWhenContentFits: true)
+            options: RefreshableOptions(
+                allowsLoadMoreWhenContentFits: true,
+                textConfiguration: DemoRefreshTexts.indicator(.loadMore, at: .trailing)
+            )
         ) { [weak self] in
             try? await Task.sleep(nanoseconds: 800_000_000)
             await MainActor.run {

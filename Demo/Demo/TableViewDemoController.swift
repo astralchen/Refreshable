@@ -134,7 +134,8 @@ final class TableViewDemoController: UIViewController, UITableViewDataSource {
     private func installRefreshControls() {
         let refreshOptions = RefreshableOptions(
             triggerDistance: 86,
-            animationDuration: 0.32
+            animationDuration: 0.32,
+            textConfiguration: DemoRefreshTexts.indicator(.refresh, at: .top)
         )
 
         tableView.setRefreshOperation(
@@ -149,7 +150,8 @@ final class TableViewDemoController: UIViewController, UITableViewDataSource {
         let loadMoreOptions = RefreshableOptions(
             animationDuration: 0.28,
             automaticTriggerDistance: 120,
-            placement: RefreshablePlacement(contentSpacing: 6)
+            placement: RefreshablePlacement(contentSpacing: 6),
+            textConfiguration: DemoRefreshTexts.indicator(.loadMore, at: .bottom)
         )
 
         tableView.setRefreshOperation(

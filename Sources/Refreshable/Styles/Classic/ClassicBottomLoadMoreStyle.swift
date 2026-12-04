@@ -17,7 +17,7 @@ public final class ClassicBottomLoadMoreStyle: RefreshableStyle {
     ///   - texts: 底部上拉加载更多样式使用的可见文案和 VoiceOver 文案。
     ///   - configuration: 字体、颜色和无障碍行为配置。
     public init(
-        texts: BottomLoadMoreTexts = BottomLoadMoreTexts(),
+        texts: BottomLoadMoreTexts,
         configuration: RefreshLabelStyleConfiguration = RefreshLabelStyleConfiguration()
     ) {
         self.texts = texts
@@ -26,7 +26,7 @@ public final class ClassicBottomLoadMoreStyle: RefreshableStyle {
     }
 
     init(
-        texts: BottomLoadMoreTexts = BottomLoadMoreTexts(),
+        texts: BottomLoadMoreTexts,
         configuration: RefreshLabelStyleConfiguration = RefreshLabelStyleConfiguration(),
         accessibilityEnvironment: RefreshStyleAccessibilityEnvironment
     ) {

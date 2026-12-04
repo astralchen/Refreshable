@@ -17,7 +17,7 @@ public final class ClassicTopRefreshStyle: RefreshableStyle {
     ///   - texts: 顶部下拉刷新样式使用的可见文案和 VoiceOver 文案。
     ///   - configuration: 字体、颜色和无障碍行为配置。
     public init(
-        texts: TopRefreshTexts = TopRefreshTexts(),
+        texts: TopRefreshTexts,
         configuration: RefreshLabelStyleConfiguration = RefreshLabelStyleConfiguration()
     ) {
         self.texts = texts
@@ -26,7 +26,7 @@ public final class ClassicTopRefreshStyle: RefreshableStyle {
     }
 
     init(
-        texts: TopRefreshTexts = TopRefreshTexts(),
+        texts: TopRefreshTexts,
         configuration: RefreshLabelStyleConfiguration = RefreshLabelStyleConfiguration(),
         accessibilityEnvironment: RefreshStyleAccessibilityEnvironment
     ) {

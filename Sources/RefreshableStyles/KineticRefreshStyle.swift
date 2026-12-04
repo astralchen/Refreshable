@@ -59,19 +59,19 @@ public struct KineticRefreshTexts {
     ///   - endingAccessibilityValue: 结束状态的无障碍值。
     ///   - noMoreDataAccessibilityValue: 没有更多数据状态的无障碍值。
     public init(
-        idle: String = "下拉刷新",
-        pulling: String = "继续下拉",
-        triggered: String = "松手刷新",
-        active: String = "正在更新",
-        ending: String = "刷新完成",
-        noMoreData: String = "没有更多数据",
-        accessibilityLabel: String = "刷新",
-        idleAccessibilityValue: String = "未刷新",
-        pullingAccessibilityValue: String = "下拉中",
-        triggeredAccessibilityValue: String = "释放刷新",
-        activeAccessibilityValue: String = "正在更新",
-        endingAccessibilityValue: String = "刷新完成",
-        noMoreDataAccessibilityValue: String = "没有更多数据"
+        idle: String,
+        pulling: String,
+        triggered: String,
+        active: String,
+        ending: String,
+        noMoreData: String,
+        accessibilityLabel: String,
+        idleAccessibilityValue: String,
+        pullingAccessibilityValue: String,
+        triggeredAccessibilityValue: String,
+        activeAccessibilityValue: String,
+        endingAccessibilityValue: String,
+        noMoreDataAccessibilityValue: String
     ) {
         self.idle = idle
         self.pulling = pulling
@@ -153,7 +153,7 @@ public final class KineticRefreshStyle: RefreshableStyle {
     ///   - palette: 轨迹、文案及背景的颜色。
     public init(
         extent: CGFloat = 82,
-        texts: KineticRefreshTexts = KineticRefreshTexts(),
+        texts: KineticRefreshTexts,
         palette: KineticRefreshPalette = KineticRefreshPalette()
     ) {
         self.extent = extent
@@ -164,7 +164,7 @@ public final class KineticRefreshStyle: RefreshableStyle {
 
     init(
         extent: CGFloat = 82,
-        texts: KineticRefreshTexts = KineticRefreshTexts(),
+        texts: KineticRefreshTexts,
         palette: KineticRefreshPalette = KineticRefreshPalette(),
         reduceMotionProvider: @escaping @MainActor () -> Bool
     ) {
@@ -207,7 +207,7 @@ private final class KineticRefreshRenderer: RefreshableStyleRenderer {
     ///   - palette: 颜色配置。
     init(
         extent: CGFloat = 82,
-        texts: KineticRefreshTexts = KineticRefreshTexts(),
+        texts: KineticRefreshTexts,
         palette: KineticRefreshPalette = KineticRefreshPalette(),
         reduceMotionProvider: @escaping @MainActor () -> Bool
     ) {

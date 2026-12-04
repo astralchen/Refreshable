@@ -31,7 +31,7 @@ struct DefaultRefreshControlStyleTests {
         #expect(abs(spinnerFrame.midX - renderer.view.bounds.midX) < 0.5)
         #expect(abs(spinnerFrame.midY - renderer.view.bounds.midY) < 0.5)
         #expect(renderer.view.accessibilityIdentifier == "Refreshable.DefaultIndicator")
-        #expect(renderer.view.isAccessibilityElement)
+        #expect(renderer.view.isAccessibilityElement == false)
     }
 
     @Test("横向样式保留 54 触发距离和外侧间距")
@@ -39,7 +39,7 @@ struct DefaultRefreshControlStyleTests {
         let style = DefaultRefreshControlStyle(
             edge: .leading,
             role: .refresh,
-            textConfiguration: RefreshableTextConfiguration()
+            textConfiguration: RefreshableTextConfiguration(idle: "Pull")
         )
 
         #expect(style.extent == 72)
@@ -54,47 +54,32 @@ struct DefaultRefreshControlStyleTests {
         #expect(verticalStyle.defaultPlacement == RefreshablePlacement())
     }
 
-    @Test(
-        "内置文案覆盖全部 edge 与 role",
-        arguments: [
-            (RefreshableEdge.top, RefreshableOperation.refresh, "下拉刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
-            (.bottom, .refresh, "上拉刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
-            (.leading, .refresh, "拖动刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
-            (.trailing, .refresh, "拖动刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
-            (.top, .loadMore, "下拉加载", "释放加载", "正在加载...", "加载完成", "没有更多数据"),
-            (.bottom, .loadMore, "上拉加载更多", "释放加载", "正在加载...", "加载完成", "没有更多数据"),
-            (.leading, .loadMore, "拖动加载", "释放加载", "正在加载...", "加载完成", "没有更多数据"),
-            (.trailing, .loadMore, "拖动加载", "释放加载", "正在加载...", "加载完成", "没有更多数据"),
-        ]
-    )
-    func builtInCopy(
-        edge: RefreshableEdge,
-        role: RefreshableOperation,
-        idle: String,
-        triggered: String,
-        active: String,
-        ending: String,
-        noMoreData: String
-    ) throws {
-        let renderer = DefaultRefreshControlStyle(
-            edge: edge,
-            role: role,
-            textConfiguration: RefreshableTextConfiguration()
-        ).makeRenderer()
+    @Test("空配置在所有方向、角色和状态下均无文案",
+          arguments: RefreshableEdge.allCases, [RefreshableOperation.refresh, .loadMore])
+    func emptyConfiguration(edge: RefreshableEdge, role: RefreshableOperation) throws {
+        let style = DefaultRefreshControlStyle(edge: edge, role: role, textConfiguration: .init())
+        let renderer = style.makeRenderer()
         let label = try #require(renderer.view.firstDefaultSubview(of: UILabel.self))
+        for state: RefreshState in [.idle, .pulling(0.5), .triggered, .active, .ending, .noMoreData] {
+            renderer.render(defaultContext(state))
+            #expect(label.text == nil)
+            #expect(label.isHidden)
+            #expect(renderer.view.accessibilityValue == nil)
+            #expect(renderer.view.isAccessibilityElement == false)
+        }
+        #expect(style.reservesInsetForNoMoreData == false)
+    }
 
-        renderer.render(defaultContext(.idle))
-        #expect(label.text == idle)
-        renderer.render(defaultContext(.pulling(0.5), progress: 0.5))
-        #expect(label.text == idle)
-        renderer.render(defaultContext(.triggered, progress: 1))
-        #expect(label.text == triggered)
-        renderer.render(defaultContext(.active, progress: 1))
-        #expect(label.text == active)
-        renderer.render(defaultContext(.ending, progress: 1))
-        #expect(label.text == ending)
-        renderer.render(defaultContext(.noMoreData))
-        #expect(label.text == noMoreData)
+    @Test("仅可见的终态文案占用边距")
+    func noMoreDataInset() {
+        for value: String? in [nil, "", "End"] {
+            let style = DefaultRefreshControlStyle(
+                edge: .bottom,
+                role: .loadMore,
+                textConfiguration: .init(noMoreData: value, noMoreDataAccessibilityValue: "Last page")
+            )
+            #expect(style.reservesInsetForNoMoreData == (value == "End"))
+        }
     }
 
     @Test("renderer 保留状态文案、spinner 和 accessibility")
@@ -102,7 +87,7 @@ struct DefaultRefreshControlStyleTests {
         let renderer = DefaultRefreshControlStyle(
             edge: .bottom,
             role: .loadMore,
-            textConfiguration: RefreshableTextConfiguration(),
+            textConfiguration: .init(triggered: "释放加载", active: "正在加载..."),
             accessibilityEnvironment: RefreshStyleAccessibilityEnvironment(
                 isReduceMotionEnabled: false,
                 isReduceTransparencyEnabled: false
@@ -214,7 +199,7 @@ struct DefaultRefreshControlStyleTests {
         #expect(spinner.isSpinAnimationActive)
     }
 
-    @Test("单状态覆盖生效且空字符串只隐藏可见文案")
+    @Test("未配置和空字符串都隐藏该状态的文案")
     func textOverrideResolution() throws {
         let renderer = DefaultRefreshControlStyle(
             edge: .bottom,
@@ -228,8 +213,8 @@ struct DefaultRefreshControlStyleTests {
         let label = try #require(renderer.view.firstDefaultSubview(of: UILabel.self))
 
         renderer.render(defaultContext(.idle))
-        #expect(label.text == "上拉加载更多")
-        #expect(label.isHidden == false)
+        #expect(label.text == nil)
+        #expect(label.isHidden)
 
         renderer.render(defaultContext(.pulling(0.4), progress: 0.4))
         #expect(label.text == "继续拖动")
@@ -238,7 +223,7 @@ struct DefaultRefreshControlStyleTests {
         renderer.render(defaultContext(.triggered, progress: 1))
         #expect(label.text == "")
         #expect(label.isHidden)
-        #expect(renderer.view.accessibilityValue == "释放加载")
+        #expect(renderer.view.accessibilityValue == nil)
 
         renderer.render(defaultContext(.active, progress: 1))
         #expect(label.text == "载入中")
@@ -251,7 +236,7 @@ struct DefaultRefreshControlStyleTests {
         let hiddenRenderer = DefaultRefreshControlStyle(
             edge: .leading,
             role: .refresh,
-            textConfiguration: nil
+            textConfiguration: .init(accessibilityLabel: "刷新", activeAccessibilityValue: "正在刷新")
         ).makeRenderer()
         hiddenRenderer.render(defaultContext(.active, progress: 1))
 
@@ -318,7 +303,7 @@ struct DefaultRefreshControlStyleTests {
 
     @Test("两个 renderer 不共享视图或状态")
     func renderersAreIndependent() {
-        let style = DefaultRefreshControlStyle(edge: .top, role: .refresh, textConfiguration: nil)
+        let style = DefaultRefreshControlStyle(edge: .top, role: .refresh, textConfiguration: .init(idle: "下拉刷新", active: "正在刷新"))
         let first = style.makeRenderer()
         let second = style.makeRenderer()
 

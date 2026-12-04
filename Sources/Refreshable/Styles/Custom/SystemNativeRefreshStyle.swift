@@ -7,7 +7,7 @@ public final class SystemNativeRefreshStyle: RefreshableStyle {
     public let extent: CGFloat
     private let texts: TopRefreshTexts
     private let configuration: RefreshLabelStyleConfiguration
-    private let lastUpdatedText: String
+    private let subtitleText: String?
 
     /// 创建系统风格刷新样式。
     ///
@@ -15,20 +15,20 @@ public final class SystemNativeRefreshStyle: RefreshableStyle {
     ///   - extent: 刷新视图沿滚动轴占用的尺寸。
     ///   - texts: 顶部下拉刷新使用的可见文案和 VoiceOver 文案。
     ///   - configuration: 字体、颜色和无障碍行为配置。
-    ///   - lastUpdatedText: 刷新中和结束状态显示的最近更新时间文案。
+    ///   - subtitleText: 刷新中和结束状态显示的副标题。
     public init(
         extent: CGFloat = 64,
-        texts: TopRefreshTexts = TopRefreshTexts(),
+        texts: TopRefreshTexts,
         configuration: RefreshLabelStyleConfiguration = RefreshLabelStyleConfiguration(
             font: .systemFont(ofSize: 15, weight: .semibold),
             textColor: .label
         ),
-        lastUpdatedText: String = "上次更新：刚刚"
+        subtitleText: String? = nil
     ) {
         self.extent = extent
         self.texts = texts
         self.configuration = configuration
-        self.lastUpdatedText = lastUpdatedText
+        self.subtitleText = subtitleText
     }
 
     /// 为本次安装创建拥有独立视图的渲染器。
@@ -37,7 +37,7 @@ public final class SystemNativeRefreshStyle: RefreshableStyle {
             extent: extent,
             texts: texts,
             configuration: configuration,
-            lastUpdatedText: lastUpdatedText
+            subtitleText: subtitleText
         )
     }
 }
@@ -49,7 +49,7 @@ private final class SystemNativeRefreshRenderer: RefreshableStyleRenderer {
     private let extent: CGFloat
     private let texts: TopRefreshTexts
     private let configuration: RefreshLabelStyleConfiguration
-    private let lastUpdatedText: String
+    private let subtitleText: String?
     private let hintContainer = UIView()
     private let hintArrowView = UIImageView()
     private let iconContainer = UIView()
@@ -63,12 +63,12 @@ private final class SystemNativeRefreshRenderer: RefreshableStyleRenderer {
         extent: CGFloat,
         texts: TopRefreshTexts,
         configuration: RefreshLabelStyleConfiguration,
-        lastUpdatedText: String
+        subtitleText: String?
     ) {
         self.extent = extent
         self.texts = texts
         self.configuration = configuration
-        self.lastUpdatedText = lastUpdatedText
+        self.subtitleText = subtitleText
         setupUI()
         render(RefreshableStyleContext(state: .idle, pullProgress: 0))
     }
@@ -125,8 +125,7 @@ private final class SystemNativeRefreshRenderer: RefreshableStyleRenderer {
             } else {
                 spinnerView.startSpinning()
             }
-            subtitleLabel.text = lastUpdatedText
-            subtitleLabel.isHidden = false
+            subtitleLabel.isHidden = subtitleText?.isEmpty != false
             updatePullHint(progress: 1, isVisible: false)
 
         case .ending:
@@ -135,8 +134,7 @@ private final class SystemNativeRefreshRenderer: RefreshableStyleRenderer {
             spinnerView.stopSpinning()
             spinnerView.setProgress(1, animated: true)
             arrowView.isHidden = true
-            subtitleLabel.text = lastUpdatedText
-            subtitleLabel.isHidden = false
+            subtitleLabel.isHidden = subtitleText?.isEmpty != false
             updatePullHint(progress: 1, isVisible: false)
 
         case .noMoreData:
@@ -192,7 +190,7 @@ private final class SystemNativeRefreshRenderer: RefreshableStyleRenderer {
             .scaledFont(for: .systemFont(ofSize: 12, weight: .regular))
         subtitleLabel.adjustsFontForContentSizeCategory = configuration.adjustsFontForContentSizeCategory
         subtitleLabel.textColor = currentSecondaryTextColor()
-        subtitleLabel.text = lastUpdatedText
+        subtitleLabel.text = subtitleText
         subtitleLabel.isHidden = true
         subtitleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
 

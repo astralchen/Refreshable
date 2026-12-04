@@ -21,7 +21,7 @@ public enum RefreshState: Sendable, Equatable {
     /// 组件正在收起。收起完成后进入 `.idle` 状态。
     case ending
 
-    /// 加载更多操作已到达最后一页，暂停后续触发。
+    /// 没有更多内容可加载，暂停后续触发。
     case noMoreData
 
     /// 一个布尔值，指示状态是否为 `active`。

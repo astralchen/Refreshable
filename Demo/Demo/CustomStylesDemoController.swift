@@ -136,7 +136,7 @@ final class CustomStylesDemoController: UIViewController, UITableViewDataSource 
             tableView.setRefreshOperation(
                 .refresh,
                 for: .top,
-                style: SystemNativeRefreshStyle(),
+                style: SystemNativeRefreshStyle(texts: DemoRefreshTexts.top, subtitleText: "上次更新：刚刚"),
                 options: options
             ) { [weak self] in
                 await self?.performRefresh()
@@ -146,7 +146,7 @@ final class CustomStylesDemoController: UIViewController, UITableViewDataSource 
             tableView.setRefreshOperation(
                 .refresh,
                 for: .top,
-                style: KineticRefreshStyle(),
+                style: KineticRefreshStyle(texts: DemoRefreshTexts.kinetic),
                 options: options
             ) { [weak self] in
                 await self?.performRefresh()
@@ -155,7 +155,8 @@ final class CustomStylesDemoController: UIViewController, UITableViewDataSource 
 
         tableView.setRefreshOperation(
             .loadMore,
-            for: .bottom
+            for: .bottom,
+            options: RefreshableOptions(textConfiguration: DemoRefreshTexts.indicator(.loadMore, at: .bottom))
         ) { [weak self] in
             try? await Task.sleep(nanoseconds: 700_000_000)
             await MainActor.run {

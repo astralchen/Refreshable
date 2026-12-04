@@ -7,7 +7,7 @@ public enum RefreshablePresentation: Sendable, Equatable {
 
     /// 将刷新视图叠放在滚动内容上，位置由 `overlayAnchor` 指定。
     ///
-    /// 浮层模式不会修改 `contentInset`，适合全屏视频流等不希望内容被顶开或挤开的场景。
+    /// 使用浮层时，滚动视图保留现有的 `contentInset`。
     ///
     /// - Parameters:
     ///   - spacing: 浮层与锚定边缘之间的间距，以点为单位。默认值为 12。
@@ -71,7 +71,7 @@ public struct RefreshablePlacement: Sendable, Equatable {
 /// 默认刷新控件在各状态下显示的文本及其无障碍标签。
 ///
 /// 将此配置赋给 `RefreshableOptions.textConfiguration` 可启用状态文本。
-/// 对于单个状态，`nil` 使用内置文本，空字符串隐藏该状态的可见文本并保留内置无障碍值。
+/// 各状态只显示调用方提供的非空文本。VoiceOver 可单独配置，也可朗读该状态的可见文本。
 public struct RefreshableTextConfiguration: Sendable, Equatable {
     /// 操作空闲时的文本。
     public var idle: String?
@@ -88,13 +88,31 @@ public struct RefreshableTextConfiguration: Sendable, Equatable {
     /// 控件收起时的文本。
     public var ending: String?
 
-    /// 加载更多操作到达最后一页时的文本。
+    /// 没有更多内容可加载时的文本。
     public var noMoreData: String?
 
     /// 辅助功能用于标识控件的标签。
     public var accessibilityLabel: String?
 
-    /// 创建默认控件的文本配置。省略所有参数时，各状态使用内置文本。
+    /// 空闲状态的朗读文案，省略时朗读该状态的可见文案。
+    public var idleAccessibilityValue: String?
+
+    /// 拖动状态的朗读文案，省略时朗读该状态的可见文案。
+    public var pullingAccessibilityValue: String?
+
+    /// 等待松手状态的朗读文案，省略时朗读该状态的可见文案。
+    public var triggeredAccessibilityValue: String?
+
+    /// 执行中状态的朗读文案，省略时朗读该状态的可见文案。
+    public var activeAccessibilityValue: String?
+
+    /// 收起状态的朗读文案，省略时朗读该状态的可见文案。
+    public var endingAccessibilityValue: String?
+
+    /// 没有更多数据状态的朗读文案，省略时朗读该状态的可见文案。
+    public var noMoreDataAccessibilityValue: String?
+
+    /// 创建默认控件的文本配置。
     ///
     /// - Parameters:
     ///   - idle: 操作空闲时的文本。
@@ -102,7 +120,7 @@ public struct RefreshableTextConfiguration: Sendable, Equatable {
     ///   - triggered: 已达到触发距离，等待用户松手时的文本。
     ///   - active: 操作正在执行时的文本。
     ///   - ending: 控件收起时的文本。
-    ///   - noMoreData: 加载更多操作到达最后一页时的文本。
+    ///   - noMoreData: 没有更多内容可加载时的文本。
     ///   - accessibilityLabel: 辅助功能用于标识控件的标签。
     public init(
         idle: String? = nil,
@@ -111,7 +129,13 @@ public struct RefreshableTextConfiguration: Sendable, Equatable {
         active: String? = nil,
         ending: String? = nil,
         noMoreData: String? = nil,
-        accessibilityLabel: String? = nil
+        accessibilityLabel: String? = nil,
+        idleAccessibilityValue: String? = nil,
+        pullingAccessibilityValue: String? = nil,
+        triggeredAccessibilityValue: String? = nil,
+        activeAccessibilityValue: String? = nil,
+        endingAccessibilityValue: String? = nil,
+        noMoreDataAccessibilityValue: String? = nil
     ) {
         self.idle = idle
         self.pulling = pulling
@@ -120,6 +144,12 @@ public struct RefreshableTextConfiguration: Sendable, Equatable {
         self.ending = ending
         self.noMoreData = noMoreData
         self.accessibilityLabel = accessibilityLabel
+        self.idleAccessibilityValue = idleAccessibilityValue
+        self.pullingAccessibilityValue = pullingAccessibilityValue
+        self.triggeredAccessibilityValue = triggeredAccessibilityValue
+        self.activeAccessibilityValue = activeAccessibilityValue
+        self.endingAccessibilityValue = endingAccessibilityValue
+        self.noMoreDataAccessibilityValue = noMoreDataAccessibilityValue
     }
 }
 
@@ -170,10 +200,8 @@ public struct RefreshableOptions: Sendable {
 
     /// 刷新视图的展示方式。
     ///
-    /// 默认值为 `.contentInset`，保持传统列表刷新体验。设置为 `.overlay` 时，刷新视图
-    /// 不会修改 `contentInset`。浮层默认固定在滚动视图可见区域边缘，也可以配置为跟随内容
-    /// 边界显示在最后一屏之后。浮层模式可选择在边界拖动时锁定内容偏移，适合下拉时不希望
-    /// 视频画面移动的全屏视频流。
+    /// 默认值为 `.contentInset`。使用 `.overlay` 时，`overlayAnchor` 决定刷新视图
+    /// 锚定在可见区域还是内容边界，`locksContentOffset` 决定边界拖动时是否固定内容偏移。
     public var presentation: RefreshablePresentation
 
     /// 浮层刷新视图的锚定方式。
@@ -183,7 +211,7 @@ public struct RefreshableOptions: Sendable {
     /// 时显示在最后一屏之后。
     public var overlayAnchor: RefreshableOverlayAnchor
 
-    /// 默认控件的状态文本配置。默认值为 `nil`，此时只显示指示器，仍提供无障碍描述。
+    /// 默认控件的状态文本配置。默认值为 `nil`，此时只显示指示器。
     public var textConfiguration: RefreshableTextConfiguration?
 
     /// 状态变化时在主线程调用的闭包。
