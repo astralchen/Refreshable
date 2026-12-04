@@ -148,7 +148,7 @@ final class DemoUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let listTab = app.tabBars.buttons["列表刷新"]
+        let listTab = app.buttons["列表刷新"]
         XCTAssertTrue(listTab.waitForExistence(timeout: 5))
         listTab.tap()
 
@@ -167,12 +167,14 @@ final class DemoUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let listTab = app.tabBars.buttons["列表刷新"]
+        let listTab = app.buttons["列表刷新"]
         XCTAssertTrue(listTab.waitForExistence(timeout: 5))
         listTab.tap()
 
         let table = app.tables.firstMatch
         XCTAssertTrue(table.waitForExistence(timeout: 3))
+
+        XCTAssertGreaterThanOrEqual(table.frame.minY, app.navigationBars["列表刷新"].frame.maxY - 1)
 
         let start = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
         let end = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.74))
@@ -187,7 +189,7 @@ final class DemoUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let listTab = app.tabBars.buttons["列表刷新"]
+        let listTab = app.buttons["列表刷新"]
         XCTAssertTrue(listTab.waitForExistence(timeout: 5))
         listTab.tap()
 
@@ -382,7 +384,7 @@ final class DemoUITests: XCTestCase {
         app.launchEnvironment["GridRefresh.UITestRefreshActionDuration"] = "5"
         app.launch()
 
-        let gridTab = app.tabBars.buttons["网格"]
+        let gridTab = app.buttons["网格"]
         XCTAssertTrue(gridTab.waitForExistence(timeout: 5))
         gridTab.tap()
 
@@ -405,6 +407,8 @@ final class DemoUITests: XCTestCase {
             .firstMatch
         XCTAssertTrue(indicator.waitForExistence(timeout: 1))
         XCTAssertEqual(indicator.value as? String, "正在刷新")
+        XCTAssertGreaterThanOrEqual(indicator.frame.minY, app.navigationBars["刷新网格"].frame.maxY - 1)
+        addPreviewScreenshot(named: "网格-下拉刷新中", app: app)
         XCTAssertLessThanOrEqual(
             indicator.frame.maxY,
             headerTitle.frame.minY,

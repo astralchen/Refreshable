@@ -79,8 +79,7 @@ final class TableViewDemoController: UIViewController, UITableViewDataSource {
     }
 
     private func setupTableView() {
-        tableView.frame = view.bounds
-        tableView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.backgroundColor = .systemGroupedBackground
         tableView.dataSource = self
         tableView.rowHeight = UITableView.automaticDimension
@@ -89,6 +88,12 @@ final class TableViewDemoController: UIViewController, UITableViewDataSource {
         tableView.contentInsetAdjustmentBehavior = .automatic
         tableView.register(UpdateItemCell.self, forCellReuseIdentifier: UpdateItemCell.reuseIdentifier)
         view.addSubview(tableView)
+        NSLayoutConstraint.activate([
+            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
 
         installTableHeader()
         installRefreshControls()
@@ -129,17 +134,12 @@ final class TableViewDemoController: UIViewController, UITableViewDataSource {
     private func installRefreshControls() {
         let refreshOptions = RefreshableOptions(
             triggerDistance: 86,
-            animationDuration: 0.32,
-            placement: RefreshablePlacement(contentSpacing: 4)
+            animationDuration: 0.32
         )
 
         tableView.refreshable(
             .refresh,
             for: .top,
-            style: SystemNativeRefreshStyle(
-                extent: 72,
-                lastUpdatedText: "松手即可查看最新内容"
-            ),
             options: refreshOptions
         ) { [weak self] in
             try? await Task.sleep(nanoseconds: 900_000_000)

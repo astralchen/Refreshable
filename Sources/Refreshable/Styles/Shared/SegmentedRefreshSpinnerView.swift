@@ -3,7 +3,7 @@ import UIKit
 @MainActor
 final class SegmentedRefreshSpinnerView: UIView {
 
-    private let segmentLayers: [CAShapeLayer] = (0..<12).map { _ in CAShapeLayer() }
+    private let segmentLayers: [CAShapeLayer] = (0..<8).map { _ in CAShapeLayer() }
 
     private(set) var currentProgress: CGFloat = 0
 
@@ -54,10 +54,10 @@ final class SegmentedRefreshSpinnerView: UIView {
 
     func startSpinning() {
         guard !isSpinAnimationActive else { return }
-        let animation = CABasicAnimation(keyPath: "transform.rotation.z")
-        animation.fromValue = 0
-        animation.toValue = CGFloat.pi * 2
-        animation.duration = 0.85
+        let animation = CAKeyframeAnimation(keyPath: "transform.rotation.z")
+        animation.values = segmentLayers.indices.map { CGFloat($0) * 2 * .pi / CGFloat(segmentLayers.count) }
+        animation.calculationMode = .discrete
+        animation.duration = 0.8
         animation.repeatCount = .infinity
         layer.add(animation, forKey: Self.spinAnimationKey)
         updateSegmentColors()
@@ -70,6 +70,7 @@ final class SegmentedRefreshSpinnerView: UIView {
 
     private func setupLayers() {
         isUserInteractionEnabled = false
+        tintColor = .secondaryLabel
 
         for segment in segmentLayers {
             segment.anchorPoint = CGPoint(x: 0.5, y: 0.5)
@@ -87,9 +88,10 @@ final class SegmentedRefreshSpinnerView: UIView {
 
         let pullProgress = min(max(currentProgress, 0), 1)
         let continuedPullProgress = min(max(currentProgress - 1, 0), 1)
-        let radius = max(side * (0.12 + 0.26 * pullProgress + 0.08 * continuedPullProgress), 1)
-        let baseWidth = 0.85 + pullProgress * 1.75 + continuedPullProgress * 0.45
-        let baseHeight = 1.2 + pullProgress * 6.8 + continuedPullProgress * 2
+        let scale = 0.55 + 0.45 * pullProgress + 0.1 * continuedPullProgress
+        let radius = side * scale / 3
+        let baseHeight = side * scale / 3
+        let baseWidth = baseHeight * 0.36
         let revealLead = pullProgress * CGFloat(segmentLayers.count)
 
         for (index, segment) in segmentLayers.enumerated() {
@@ -115,7 +117,7 @@ final class SegmentedRefreshSpinnerView: UIView {
         let pullProgress = min(max(currentProgress, 0), 1)
         let continuedPullProgress = min(max(currentProgress - 1, 0), 1)
         let revealLead = pullProgress * CGFloat(segmentLayers.count)
-        let baseColor = tintColor ?? .systemBlue
+        let baseColor = (tintColor ?? .secondaryLabel).resolvedColor(with: traitCollection).cgColor
 
         for (index, segment) in segmentLayers.enumerated() {
             let distanceFromLead = CGFloat((segmentLayers.count - index) % segmentLayers.count)
@@ -133,7 +135,8 @@ final class SegmentedRefreshSpinnerView: UIView {
                 )
                 : 0
             let alpha = isSpinAnimationActive ? refreshingAlpha : pullingAlpha
-            segment.fillColor = baseColor.withAlphaComponent(alpha).cgColor
+            segment.fillColor = baseColor
+            segment.opacity = Float(alpha)
         }
     }
 }

@@ -10,7 +10,7 @@ final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataI
     private let accessibilityNotificationCenter: NotificationCenter?
 
     var defaultTriggerDistance: CGFloat {
-        edge.axis == .horizontal ? 54 : extent
+        54
     }
 
     var defaultPlacement: RefreshablePlacement {
@@ -35,7 +35,11 @@ final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataI
         self.edge = edge
         self.role = role
         self.textConfiguration = textConfiguration
-        self.extent = textConfiguration != nil && edge.axis == .horizontal ? 72 : 54
+        if edge == .top && role == .refresh {
+            self.extent = 60
+        } else {
+            self.extent = textConfiguration != nil && edge.axis == .horizontal ? 72 : 54
+        }
 
         if let accessibilityEnvironment {
             self.accessibilityEnvironmentProvider = { accessibilityEnvironment }
@@ -135,7 +139,6 @@ private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
         view.accessibilityLabel = textConfiguration?.accessibilityLabel
             ?? (role == .refresh ? "刷新" : "加载更多")
 
-        spinnerView.tintColor = .systemBlue
         spinnerView.translatesAutoresizingMaskIntoConstraints = false
 
         label.font = UIFont.preferredFont(forTextStyle: .body)
@@ -156,8 +159,8 @@ private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
         view.addSubview(contentStack)
 
         var constraints = [
-            spinnerView.widthAnchor.constraint(equalToConstant: 24),
-            spinnerView.heightAnchor.constraint(equalToConstant: 24),
+            spinnerView.widthAnchor.constraint(equalToConstant: 30),
+            spinnerView.heightAnchor.constraint(equalToConstant: 30),
             contentStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             contentStack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor),

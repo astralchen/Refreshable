@@ -106,14 +106,9 @@ final class CollectionViewDemoController: UIViewController, UICollectionViewData
         collectionView.refreshable(
             .refresh,
             for: .top,
-            style: SystemNativeRefreshStyle(
-                extent: 52,
-                lastUpdatedText: "刷新后重置加载状态"
-            ),
             options: RefreshableOptions(
                 triggerDistance: 72,
-                animationDuration: 0.3,
-                placement: RefreshablePlacement(contentSpacing: 0)
+                animationDuration: 0.3
             )
         ) { [weak self] in
             try? await Task.sleep(

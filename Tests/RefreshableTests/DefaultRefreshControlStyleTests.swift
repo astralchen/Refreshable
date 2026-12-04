@@ -5,7 +5,7 @@ import UIKit
 @Suite("DefaultRefreshControlStyle renderer", .tags(.ui))
 @MainActor
 struct DefaultRefreshControlStyleTests {
-    @Test("无文案时四个方向均保持 54pt spinner-only 布局", arguments: RefreshableEdge.allCases)
+    @Test("无文案时指示器在四个方向居中，顶部刷新使用系统高度", arguments: RefreshableEdge.allCases)
     func hiddenDefaultUI(edge: RefreshableEdge) throws {
         let style = DefaultRefreshControlStyle(
             edge: edge,
@@ -24,7 +24,8 @@ struct DefaultRefreshControlStyleTests {
         renderer.view.layoutIfNeeded()
         let spinnerFrame = spinner.convert(spinner.bounds, to: renderer.view)
 
-        #expect(style.extent == 54)
+        #expect(style.extent == (edge == .top ? 60 : 54))
+        #expect(spinnerFrame.size == CGSize(width: 30, height: 30))
         #expect(label.isHidden)
         #expect(renderer.view.firstDefaultSubview(of: UIImageView.self) == nil)
         #expect(abs(spinnerFrame.midX - renderer.view.bounds.midX) < 0.5)
@@ -284,6 +285,22 @@ struct DefaultRefreshControlStyleTests {
         let label = try #require(renderer.view.firstDefaultSubview(of: UILabel.self))
         let light = UITraitCollection(userInterfaceStyle: .light)
         let dark = UITraitCollection(userInterfaceStyle: .dark)
+
+        let spinner = try #require(renderer.view.firstDefaultSubview(of: SegmentedRefreshSpinnerView.self))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.addSubview(renderer.view)
+        renderer.render(defaultContext(.active))
+        let segments = try #require(spinner.layer.sublayers as? [CAShapeLayer])
+        #expect(segments.count == 8)
+        for traits in [light, dark] {
+            window.overrideUserInterfaceStyle = traits.userInterfaceStyle
+            window.layoutIfNeeded()
+            if #available(iOS 17, *) {
+                spinner.updateTraitsIfNeeded()
+            }
+            let expected = UIColor.secondaryLabel.resolvedColor(with: traits).cgColor
+            #expect(segments.allSatisfy { $0.fillColor == expected })
+        }
 
         #expect(
             label.textColor.resolvedColor(with: light)

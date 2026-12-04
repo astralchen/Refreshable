@@ -289,7 +289,7 @@ private final class SystemNativeRefreshRenderer: RefreshableStyleRenderer {
         if configuration.honorsReduceTransparency && UIAccessibility.isReduceTransparencyEnabled {
             return .label
         }
-        return .systemBlue
+        return .secondaryLabel
     }
 
     private func updateAccessibilityValue(_ value: String) {
