@@ -18,14 +18,14 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     env:
-      DERIVED_DATA_PATH: ${{ runner.temp }}/RefreshableDerivedData
+      DERIVED_DATA_PATH: ${{ github.workspace }}/.build/RefreshableDerivedData
       DESTINATION: platform=iOS Simulator,name=iPhone 17 Pro,OS=latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode 26.3
-        run: sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+      - name: Select Xcode 26.6
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
 
       - name: Core and styles unit tests
         run: |
@@ -35,14 +35,14 @@ jobs:
             -derivedDataPath "$DERIVED_DATA_PATH" \
             -quiet
 
-      - name: iOS 13 generic Release build
+      - name: iOS 15 generic Release build
         run: |
           xcodebuild build \
             -scheme Refreshable-Package \
             -destination "generic/platform=iOS" \
             -configuration Release \
             -derivedDataPath "$DERIVED_DATA_PATH" \
-            IPHONEOS_DEPLOYMENT_TARGET=13.0 \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGNING_ALLOWED=NO \
             -quiet
 

@@ -1,6 +1,6 @@
 # Refreshable
 
-基于 `UIScrollView` 的刷新与加载更多控件。使用 async/await 驱动，支持 `.top`、`.bottom`、`.leading`、`.trailing` 四个语义边缘、自定义 UI、RTL、content inset 和 overlay 展示。Swift 6.0，iOS 13+。
+基于 `UIScrollView` 的刷新与加载更多控件。使用 async/await 驱动，支持 `.top`、`.bottom`、`.leading`、`.trailing` 四个语义边缘、自定义 UI、RTL、content inset 和 overlay 展示。最低支持 iOS 15，使用 Swift 6.3+ 工具链。
 
 ## 安装
 
@@ -188,8 +188,8 @@ v2 只提供按 edge 和 operation 统一命名的 `UIScrollView` API，不公�
 
 ## 系统要求
 
-- iOS 13+
-- Swift 6.0+
+- iOS 15+
+- Swift 6.3+ 工具链，Swift 6 语言模式（完整严格并发检查）
 - `UIScrollView` / `UITableView` / `UICollectionView`
 
 ## License

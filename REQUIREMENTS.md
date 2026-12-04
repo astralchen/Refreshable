@@ -9,8 +9,8 @@
 
 | 项目 | 要求 |
 |------|------|
-| 语言 | Swift 6.0+（strict concurrency） |
-| 最低系统 | iOS 13 |
+| 语言 | Swift 6.3+ 工具链，Swift 6 语言模式（完整严格并发检查） |
+| 最低系统 | iOS 15 |
 | 并发模型 | async/await；UIKit 安装和状态 API 保持 `@MainActor`，action 为 `@Sendable () async -> Void` |
 | 分发方式 | Swift Package Manager |
 | 依赖 | 无第三方依赖，仅 UIKit |
@@ -289,7 +289,7 @@ Refreshable/
 - Renderer：独立 UIView/状态、Reduce Motion 和动态颜色
 - 生命周期：controller、scroll view、component、renderer 可释放，存储闭包使用弱捕获
 - UI：四方向真实拖拽、默认无文案、示例文案、noMoreData/reset 和两套自定义样式
-- CI 使用官方 `macos-26`，执行核心/样式单测、iOS 13 generic Release 编译、Demo Swift 6 build-for-testing、UI smoke/full 测试和两产品 API baseline 检查
+- CI 使用官方 `macos-26`，执行核心/样式单测、iOS 15 generic Release 编译、Demo Swift 6 build-for-testing、UI smoke/full 测试和两产品 API baseline 检查
 
 ## 12. Demo 示例
 

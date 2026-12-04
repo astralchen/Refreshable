@@ -9,7 +9,7 @@ final class RefreshableInsetCoordinator {
         let amount: CGFloat
     }
 
-    nonisolated(unsafe) private static let associationKey = malloc(1)!
+    private static let associationKey = malloc(1)!
 
     static func coordinator(for scrollView: UIScrollView) -> RefreshableInsetCoordinator {
         if let coordinator = objc_getAssociatedObject(

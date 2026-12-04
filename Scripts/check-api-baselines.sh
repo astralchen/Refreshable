@@ -18,7 +18,7 @@ xcodebuild build \
     -destination "generic/platform=iOS" \
     -configuration Release \
     -derivedDataPath "$derived_data" \
-    IPHONEOS_DEPLOYMENT_TARGET=13.0 \
+    IPHONEOS_DEPLOYMENT_TARGET=15.0 \
     CODE_SIGNING_ALLOWED=NO \
     -quiet
 
@@ -31,7 +31,7 @@ for module in Refreshable RefreshableStyles; do
     xcrun swift-symbolgraph-extract \
         -module-name "$module" \
         -I "$products" \
-        -target arm64-apple-ios13.0 \
+        -target arm64-apple-ios15.0 \
         -sdk "$sdk_path" \
         -output-dir "$output_directory" \
         -minimum-access-level public

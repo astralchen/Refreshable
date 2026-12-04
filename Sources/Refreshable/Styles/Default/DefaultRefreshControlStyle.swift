@@ -220,7 +220,7 @@ private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
     }
 }
 
-private final class DefaultRefreshControlNotificationObservation: @unchecked Sendable {
+private final class DefaultRefreshControlNotificationObservation {
     private let center: NotificationCenter
     private let observer: NSObjectProtocol
 

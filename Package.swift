@@ -1,10 +1,10 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.3
 
 import PackageDescription
 
 let package = Package(
     name: "Refreshable",
-    platforms: [.iOS(.v13)],
+    platforms: [.iOS(.v15)],
     products: [
         .library(name: "Refreshable", targets: ["Refreshable"]),
         .library(name: "RefreshableStyles", targets: ["RefreshableStyles"]),
@@ -17,5 +17,7 @@ let package = Package(
             name: "RefreshableStylesTests",
             dependencies: ["RefreshableStyles", "Refreshable"]
         ),
-    ]
+    ],
+    // Swift 6 enforces complete strict concurrency checking for every target.
+    swiftLanguageModes: [.v6]
 )

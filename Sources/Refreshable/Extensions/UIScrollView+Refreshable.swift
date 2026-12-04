@@ -1,8 +1,9 @@
 import ObjectiveC
 import UIKit
 
+@MainActor
 private enum AssociatedKeys {
-    nonisolated(unsafe) static let coordinator = malloc(1)!
+    static let coordinator = malloc(1)!
 }
 
 /// 在滚动视图的各个边缘配置和控制刷新或加载更多操作。
