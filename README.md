@@ -20,7 +20,7 @@ App target 至少依赖 `Refreshable`；需要 Kinetic 或 Video 样式时，再
 ```swift
 import Refreshable
 
-tableView.refreshable(.refresh, for: .top) { [weak self] in
+tableView.setRefreshOperation(.refresh, for: .top) { [weak self] in
     guard let self else { return }
     let items = await service.fetchLatest()
     await MainActor.run {
@@ -29,7 +29,7 @@ tableView.refreshable(.refresh, for: .top) { [weak self] in
     }
 }
 
-tableView.refreshable(.loadMore, for: .bottom) { [weak self] in
+tableView.setRefreshOperation(.loadMore, for: .bottom) { [weak self] in
     guard let self else { return }
     let page = await service.fetchNextPage()
     await MainActor.run {
@@ -39,7 +39,7 @@ tableView.refreshable(.loadMore, for: .bottom) { [weak self] in
 }
 ```
 
-同一个 edge 再次 `refreshable` 会取消旧任务、恢复旧 inset、移除旧 host，再设置新 session。省略 `style` 时，内部 coordinator 会根据 `operation + edge` 选择默认样式。
+同一个 edge 再次调用 `setRefreshOperation` 会取消旧任务、恢复旧 inset、移除旧 host，再设置新 session。省略 `style` 时，内部 coordinator 会根据 `operation + edge` 选择默认样式。
 
 ## 控制与状态
 
@@ -75,7 +75,7 @@ let options = RefreshableOptions(
     }
 )
 
-tableView.refreshable(
+tableView.setRefreshOperation(
     .refresh,
     for: .top,
     options: options
@@ -89,7 +89,7 @@ tableView.refreshable(
 
 主要默认值：
 
-- `triggerDistance: nil`：使用 `style.extent`
+- `triggerDistance: nil`：使用 `style.defaultTriggerDistance`。自定义样式的默认实现返回 `extent`，框架内置默认控件使用 54 点
 - `animationDuration: 0.25`
 - `automaticallyEnds: true`：action 返回后自动结束
 - `allowsLoadMoreWhenContentFits: false`
@@ -106,7 +106,7 @@ let options = RefreshableOptions(
     textConfiguration: RefreshableTextConfiguration(active: "正在同步…")
 )
 
-scrollView.refreshable(
+scrollView.setRefreshOperation(
     .refresh,
     for: .top,
     options: options
@@ -122,8 +122,8 @@ scrollView.refreshable(
 内置显式样式仍可直接安装：
 
 ```swift
-scrollView.refreshable(.refresh, for: .top, style: SystemNativeRefreshStyle()) {}
-scrollView.refreshable(.loadMore, for: .bottom, style: ClassicBottomLoadMoreStyle()) {}
+scrollView.setRefreshOperation(.refresh, for: .top, style: SystemNativeRefreshStyle()) {}
+scrollView.setRefreshOperation(.loadMore, for: .bottom, style: ClassicBottomLoadMoreStyle()) {}
 ```
 
 ## 自定义样式
@@ -156,7 +156,7 @@ final class MyHeaderRenderer: RefreshableStyleRenderer {
     }
 }
 
-scrollView.refreshable(
+scrollView.setRefreshOperation(
     .refresh,
     for: .top,
     style: MyHeaderStyle()
@@ -173,7 +173,7 @@ scrollView.refreshable(
 import Refreshable
 import RefreshableStyles
 
-scrollView.refreshable(
+scrollView.setRefreshOperation(
     .refresh,
     for: .top,
     style: KineticRefreshStyle()

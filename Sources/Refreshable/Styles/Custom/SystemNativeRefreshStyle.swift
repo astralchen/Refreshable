@@ -31,6 +31,7 @@ public final class SystemNativeRefreshStyle: RefreshableStyle {
         self.lastUpdatedText = lastUpdatedText
     }
 
+    /// 为本次安装创建拥有独立视图的渲染器。
     public func makeRenderer() -> any RefreshableStyleRenderer {
         SystemNativeRefreshRenderer(
             extent: extent,

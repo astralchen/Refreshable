@@ -133,7 +133,7 @@ final class CustomStylesDemoController: UIViewController, UITableViewDataSource 
 
         switch selectedStyle {
         case .system:
-            tableView.refreshable(
+            tableView.setRefreshOperation(
                 .refresh,
                 for: .top,
                 style: SystemNativeRefreshStyle(),
@@ -143,7 +143,7 @@ final class CustomStylesDemoController: UIViewController, UITableViewDataSource 
             }
 
         case .kinetic:
-            tableView.refreshable(
+            tableView.setRefreshOperation(
                 .refresh,
                 for: .top,
                 style: KineticRefreshStyle(),
@@ -153,7 +153,7 @@ final class CustomStylesDemoController: UIViewController, UITableViewDataSource 
             }
         }
 
-        tableView.refreshable(
+        tableView.setRefreshOperation(
             .loadMore,
             for: .bottom
         ) { [weak self] in

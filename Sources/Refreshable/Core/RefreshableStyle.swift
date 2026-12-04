@@ -1,49 +1,67 @@
 import UIKit
 
-/// 传递给刷新样式 renderer 的不可变渲染上下文。
+/// 更新刷新控件外观时使用的状态和拖动进度。
 public struct RefreshableStyleContext: Sendable, Equatable {
-    /// 当前公开刷新状态。
+    /// 控件本次更新所处的状态。
     public let state: RefreshState
 
-    /// 当前拖动进度。pulling 为 `0...1`，triggered 可继续增长到 `2`。
+    /// 拖动距离与触发距离的比值。
+    ///
+    /// 框架传入的值在到达触发距离时为 1，继续拖动时最大为 2。
+    /// 在 `.active` 和 `.ending` 状态下为 1，在 `.idle` 和 `.noMoreData` 状态下为 0。
     public let pullProgress: CGFloat
 
-    /// 创建渲染上下文。组件运行时会自动创建它；自定义 renderer 的测试和预览也可直接构造。
+    /// 创建指定状态和进度的渲染上下文，供样式预览或测试使用。
+    ///
+    /// - Parameters:
+    ///   - state: 要呈现的操作状态。
+    ///   - pullProgress: 要呈现的拖动进度，1 表示已达到触发距离。
     public init(state: RefreshState, pullProgress: CGFloat) {
         self.state = state
         self.pullProgress = pullProgress
     }
 }
 
-/// 单次刷新组件安装所独占的视图 renderer。
+/// 管理单个刷新控件的视图，并根据状态更新其外观。
+///
+/// 框架在主线程调用渲染器。每次安装控件都使用一个独立的渲染器，
+/// 其根视图和动画状态归该次安装所有。
 @MainActor
 public protocol RefreshableStyleRenderer: AnyObject {
-    /// 由当前 renderer 独占的根视图。
+    /// 框架安装和布局的根视图。在渲染器的生命周期内返回同一实例。
     var view: UIView { get }
 
-    /// 使用最新状态更新视图。
+    /// 使用指定的状态和进度更新视图。
+    ///
+    /// 拖动期间，同一状态可能随进度变化多次传入。
+    ///
+    /// - Parameter context: 当前状态及用于绘制指示器的拖动进度。
     func render(_ context: RefreshableStyleContext)
 }
 
-/// 可重复用于多个刷新组件的样式工厂。
+/// 描述刷新控件的尺寸和布局，并为每次安装创建渲染器。
 @MainActor
 public protocol RefreshableStyle {
-    /// 刷新视图沿滚动轴占用的尺寸。
+    /// 刷新视图沿滚动轴占用的尺寸，以点为单位。
     var extent: CGFloat { get }
 
-    /// 未显式配置触发距离时使用的距离。
+    /// 触发操作所需的默认拖动距离，以点为单位。默认实现返回 `extent`。
     var defaultTriggerDistance: CGFloat { get }
 
-    /// 未显式配置 placement 时使用的位置。
+    /// 未指定间距时使用的布局配置。默认实现返回各项间距均为零的配置。
     var defaultPlacement: RefreshablePlacement { get }
 
-    /// 创建一次安装所独占的 renderer。
+    /// 为一次安装创建渲染器。
+    ///
+    /// - Returns: 一个拥有独立根视图的新渲染器。相同样式可同时用于多个边缘。
     func makeRenderer() -> any RefreshableStyleRenderer
 }
 
 public extension RefreshableStyle {
+    /// 使用控件沿滚动轴的尺寸作为默认触发距离。
     var defaultTriggerDistance: CGFloat { extent }
 
+    /// 使用各项间距均为零的默认布局。
     var defaultPlacement: RefreshablePlacement { RefreshablePlacement() }
 }
 

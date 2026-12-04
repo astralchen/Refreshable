@@ -26,7 +26,7 @@ final class DemoUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let stylesTab = app.tabBars.buttons["样式"]
+        let stylesTab = app.buttons["DemoTab.Styles"]
         XCTAssertTrue(stylesTab.waitForExistence(timeout: 5))
         stylesTab.tap()
 
@@ -58,7 +58,7 @@ final class DemoUITests: XCTestCase {
 
     @MainActor
     func testDefaultRefreshPreviewPhysicallyRefreshesAtEveryEdge() throws {
-        let app = try launchDefaultRefreshPreview(actionDuration: 5)
+        let app = try launchDefaultRefreshPreview()
         let canvas = app.scrollViews["DefaultRefreshPreview.Canvas"]
         let edgeSelector = app.segmentedControls["DefaultRefreshPreview.EdgeSelector"]
         let status = app.staticTexts["DefaultRefreshPreview.Status"]
@@ -102,6 +102,7 @@ final class DemoUITests: XCTestCase {
             XCTAssertTrue((status.value as? String)?.isEmpty ?? true)
             XCTAssertFalse(app.staticTexts["正在刷新..."].exists)
 
+            app.buttons["DefaultRefreshPreview.Trigger"].tap()
             XCTAssertTrue(
                 waitForLabel(containing: "空闲", in: status, timeout: 7),
                 "\(testCase.title) edge should finish normally"
@@ -111,7 +112,7 @@ final class DemoUITests: XCTestCase {
 
     @MainActor
     func testDefaultRefreshPreviewTextAndNoMoreDataControls() throws {
-        let app = try launchDefaultRefreshPreview(actionDuration: 8)
+        let app = try launchDefaultRefreshPreview()
         let canvas = app.scrollViews["DefaultRefreshPreview.Canvas"]
         let status = app.staticTexts["DefaultRefreshPreview.Status"]
 
@@ -126,6 +127,7 @@ final class DemoUITests: XCTestCase {
         XCTAssertEqual(indicator.value as? String, "正在刷新")
         XCTAssertEqual(status.value as? String, "正在刷新...")
         addPreviewScreenshot(named: "默认刷新控件-显示刷新文案", app: app)
+        app.buttons["DefaultRefreshPreview.Trigger"].tap()
         XCTAssertTrue(waitForLabel(containing: "空闲", in: status, timeout: 10))
 
         app.segmentedControls["DefaultRefreshPreview.RoleSelector"].buttons["加载更多"].tap()
@@ -535,38 +537,22 @@ final class DemoUITests: XCTestCase {
     }
 
     @MainActor
-    private func launchDefaultRefreshPreview(actionDuration: TimeInterval = 3) throws -> XCUIApplication {
-        XCUIDevice.shared.orientation = .portrait
+    private func launchDefaultRefreshPreview() throws -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchEnvironment["DefaultRefreshPreview.UITestActionDuration"] = String(actionDuration)
+        app.launchArguments.append("-waitForPreviewCompletion")
         app.launch()
-        XCUIDevice.shared.orientation = .portrait
-        XCTAssertTrue(
-            waitForPortraitLayout(in: app, timeout: 5),
-            "Preview tests require a settled portrait app window"
-        )
 
-        let stylesTab = app.tabBars.buttons["样式"]
+        let stylesTab = app.buttons["DemoTab.Styles"]
         XCTAssertTrue(stylesTab.waitForExistence(timeout: 5))
         stylesTab.tap()
 
         let entry = app.buttons["DefaultRefreshPreview.Entry"]
         XCTAssertTrue(entry.waitForExistence(timeout: 3))
         entry.tap()
+        let canvas = app.scrollViews["DefaultRefreshPreview.Canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForCanvasContent(toExceed: canvas, by: 200, timeout: 5))
         return app
-    }
-
-    @MainActor
-    private func waitForPortraitLayout(
-        in app: XCUIApplication,
-        timeout: TimeInterval
-    ) -> Bool {
-        let window = app.windows.firstMatch
-        let predicate = NSPredicate { _, _ in
-            window.exists && window.frame.height > window.frame.width
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: window)
-        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 
     @MainActor

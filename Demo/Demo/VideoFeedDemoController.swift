@@ -55,7 +55,7 @@ final class VideoFeedDemoController: UIViewController, UICollectionViewDataSourc
         collectionView.register(VideoFeedCell.self, forCellWithReuseIdentifier: VideoFeedCell.reuseIdentifier)
         view.addSubview(collectionView)
 
-        collectionView.refreshable(
+        collectionView.setRefreshOperation(
             .refresh,
             for: .top,
             style: VideoTopRefreshStyle(),
@@ -77,7 +77,7 @@ final class VideoFeedDemoController: UIViewController, UICollectionViewDataSourc
             }
         }
 
-        collectionView.refreshable(
+        collectionView.setRefreshOperation(
             .loadMore,
             for: .bottom,
             style: VideoBottomLoadMoreStyle(extent: loadMoreTriggerDistance),

@@ -6,6 +6,12 @@ final class DemoTabBarController: UITabBarController {
         super.viewDidLoad()
 
         configureAppearance()
+        let styles = makeNavigationController(
+            rootViewController: CustomStylesDemoController(),
+            title: "样式",
+            imageName: "sparkles"
+        )
+        styles.tabBarItem.accessibilityIdentifier = "DemoTab.Styles"
         viewControllers = [
             makeNavigationController(
                 rootViewController: TableViewDemoController(),
@@ -27,11 +33,7 @@ final class DemoTabBarController: UITabBarController {
                 title: "视频",
                 imageName: "play.rectangle.fill"
             ),
-            makeNavigationController(
-                rootViewController: CustomStylesDemoController(),
-                title: "样式",
-                imageName: "sparkles"
-            ),
+            styles,
         ]
     }
 

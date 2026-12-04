@@ -1,16 +1,32 @@
 import Testing
 import UIKit
+import XCTest
 @testable import Refreshable
 
 @Suite("Refreshable lifecycle")
 @MainActor
 struct RefreshableLifecycleTests {
 
+    @Test("开始后立即移除操作会阻止尚未执行的业务闭包")
+    func removingOperationBeforeTaskRunsSkipsAction() async {
+        let started = XCTestExpectation(description: "已移除的操作开始执行")
+        started.isInverted = true
+        let scrollView = UIScrollView()
+        scrollView.setRefreshOperation(.refresh, for: .top) {
+            started.fulfill()
+        }
+        scrollView.beginRefreshing(for: .top)
+        scrollView.removeRefreshable(for: .top)
+
+        let result = await XCTWaiter.fulfillment(of: [started], timeout: 0.2)
+        #expect(result == .completed)
+    }
+
     @Test("移除组件会释放 component、renderer 并移除 renderer view")
     func removalReleasesComponentAndRenderer() throws {
         let scrollView = UIScrollView()
         var style: LifecycleStyle? = LifecycleStyle()
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: try #require(style)
@@ -37,7 +53,7 @@ struct RefreshableLifecycleTests {
         autoreleasepool {
             var scrollView: UIScrollView? = UIScrollView()
             var style: LifecycleStyle? = LifecycleStyle()
-            scrollView?.refreshable(
+            scrollView?.setRefreshOperation(
                 .refresh,
                 for: .top,
                 style: try! #require(style)
@@ -113,7 +129,7 @@ private final class LifecycleViewController: UIViewController {
 
     override func loadView() {
         view = scrollView
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top
         ) { [weak self] in

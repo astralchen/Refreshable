@@ -5,12 +5,13 @@ public enum RefreshablePresentation: Sendable, Equatable {
     /// 将刷新视图放在滚动内容边缘，并在 action 执行期间通过 `contentInset` 保持可见。
     case contentInset
 
-    /// 将刷新视图浮在滚动视图当前可见区域的对应边缘内侧。
+    /// 将刷新视图叠放在滚动内容上，位置由 `overlayAnchor` 指定。
     ///
     /// 浮层模式不会修改 `contentInset`，适合全屏视频流等不希望内容被顶开或挤开的场景。
     ///
-    /// - Parameter spacing: 刷新视图与安全区域边缘之间的距离。
-    /// - Parameter locksContentOffset: 是否在边界拖动时将内容固定在当前边界。
+    /// - Parameters:
+    ///   - spacing: 浮层与锚定边缘之间的间距，以点为单位。默认值为 12。
+    ///   - locksContentOffset: 用户在边界拖动时是否固定内容偏移。默认值为 `false`。
     case overlay(spacing: CGFloat = 12, locksContentOffset: Bool = false)
 }
 
@@ -67,16 +68,42 @@ public struct RefreshablePlacement: Sendable, Equatable {
     }
 }
 
-/// 刷新组件各状态的可选文本配置。
+/// 默认刷新控件在各状态下显示的文本及其无障碍标签。
+///
+/// 将此配置赋给 `RefreshableOptions.textConfiguration` 可启用状态文本。
+/// 对于单个状态，`nil` 使用内置文本，空字符串隐藏该状态的可见文本并保留内置无障碍值。
 public struct RefreshableTextConfiguration: Sendable, Equatable {
+    /// 操作空闲时的文本。
     public var idle: String?
+
+    /// 用户拖动但尚未达到触发距离时的文本。
     public var pulling: String?
+
+    /// 已达到触发距离，等待用户松手时的文本。
     public var triggered: String?
+
+    /// 操作正在执行时的文本。
     public var active: String?
+
+    /// 控件收起时的文本。
     public var ending: String?
+
+    /// 加载更多操作到达最后一页时的文本。
     public var noMoreData: String?
+
+    /// 辅助功能用于标识控件的标签。
     public var accessibilityLabel: String?
 
+    /// 创建默认控件的文本配置。省略所有参数时，各状态使用内置文本。
+    ///
+    /// - Parameters:
+    ///   - idle: 操作空闲时的文本。
+    ///   - pulling: 用户拖动但尚未达到触发距离时的文本。
+    ///   - triggered: 已达到触发距离，等待用户松手时的文本。
+    ///   - active: 操作正在执行时的文本。
+    ///   - ending: 控件收起时的文本。
+    ///   - noMoreData: 加载更多操作到达最后一页时的文本。
+    ///   - accessibilityLabel: 辅助功能用于标识控件的标签。
     public init(
         idle: String? = nil,
         pulling: String? = nil,
@@ -102,21 +129,23 @@ public struct RefreshableOptions: Sendable {
     public enum AutomaticTriggerDistance: Sendable, Equatable {
         /// 使用组件的内置自动触发策略。
         ///
-        /// 目前无配置的底部加载更多会在滚到底部时自动触发；其他方向默认不自动触发。
+        /// 底部的加载更多操作在滚动到达底部时触发。其他边缘或操作默认通过拖动触发。
         case `default`
 
-        /// 在距离对应边缘小于等于指定值时自动触发。
+        /// 在距离边缘小于或等于指定点数时触发。
+        ///
+        /// 距离为零表示到达边缘时触发。负数和非有限值会关闭自动触发。
         case distance(CGFloat)
     }
 
-    /// 触发刷新动作所需的拖动距离。
+    /// 触发操作所需的拖动距离，以点为单位。
     ///
-    /// 当此值为 `nil` 时，组件使用当前 `RefreshableStyle.extent` 作为触发距离。
+    /// 默认值为 `nil`，表示使用样式的 `defaultTriggerDistance`。
     /// 进入刷新中后，`contentInset` 保持的可见范围由样式的 `extent`、
     /// `placement.outerSpacing` 和 `placement.contentSpacing` 决定。
     public var triggerDistance: CGFloat?
 
-    /// 展开和恢复 `contentInset` 时使用的动画时长。
+    /// 展开和恢复内容边距的动画时长，以秒为单位。默认值为 0.25，设为零可立即完成。
     public var animationDuration: TimeInterval
 
     /// 一个布尔值，指示刷新动作结束后是否自动收起刷新组件。
@@ -127,7 +156,7 @@ public struct RefreshableOptions: Sendable {
 
     /// 一个布尔值，指示内容未填满当前滚动轴时是否仍允许触发加载更多。
     ///
-    /// 此选项仅影响 operation 为 `.loadMore` 的组件。
+    /// 默认值为 `false`。此选项控制短内容列表的滚动触发，仅适用于 `.loadMore`。
     public var allowsLoadMoreWhenContentFits: Bool
 
     /// 自动触发刷新或加载更多的边缘距离。
@@ -136,7 +165,7 @@ public struct RefreshableOptions: Sendable {
     /// 或加载更多；传入正值时会在距离对应边缘小于等于该距离时提前触发；传入 `nil` 时关闭自动触发。
     public var automaticTriggerDistance: AutomaticTriggerDistance?
 
-    /// 组件宿主布局应用到样式视觉视图周围的位置配置。
+    /// 控件周围的间距。默认值为 `nil`，表示使用样式的 `defaultPlacement`。
     public var placement: RefreshablePlacement?
 
     /// 刷新视图的展示方式。
@@ -154,19 +183,18 @@ public struct RefreshableOptions: Sendable {
     /// 时显示在最后一屏之后。
     public var overlayAnchor: RefreshableOverlayAnchor
 
-    /// 刷新组件各状态的可选文本配置。
+    /// 默认控件的状态文本配置。默认值为 `nil`，此时只显示指示器，仍提供无障碍描述。
     public var textConfiguration: RefreshableTextConfiguration?
 
     /// 状态变化时在主线程调用的闭包。
     ///
-    /// 安装组件时对样式执行的初始 `idle` 更新不会触发此闭包。
+    /// 拖动进度变化也会产生新的 `.pulling` 状态。安装控件时的首次 `.idle` 渲染不会触发此闭包。
     public var onStateChange: (@MainActor @Sendable (RefreshState) -> Void)?
 
     /// 创建一组刷新行为配置。
     ///
     /// - Parameters:
-    ///   - triggerDistance: 触发刷新动作所需的拖动距离。传入 `nil` 时使用样式高度；刷新中的停留范围由样式高度、
-    ///     `placement.outerSpacing` 和 `placement.contentSpacing` 决定。
+    ///   - triggerDistance: 触发操作所需的拖动距离，以点为单位。传入 `nil` 时使用样式的 `defaultTriggerDistance`。
     ///   - animationDuration: 展开和恢复 `contentInset` 时使用的动画时长。
     ///   - automaticallyEnds: 刷新动作结束后是否自动收起刷新组件。
     ///   - allowsLoadMoreWhenContentFits: 内容未填满当前滚动轴时是否仍允许触发加载更多。
@@ -202,12 +230,14 @@ public struct RefreshableOptions: Sendable {
 }
 
 extension RefreshableOptions.AutomaticTriggerDistance: ExpressibleByIntegerLiteral {
+    /// 从表示点数的整数字面量创建边缘触发距离。
     public init(integerLiteral value: Int) {
         self = .distance(CGFloat(value))
     }
 }
 
 extension RefreshableOptions.AutomaticTriggerDistance: ExpressibleByFloatLiteral {
+    /// 从表示点数的浮点数字面量创建边缘触发距离。
     public init(floatLiteral value: Double) {
         self = .distance(CGFloat(value))
     }

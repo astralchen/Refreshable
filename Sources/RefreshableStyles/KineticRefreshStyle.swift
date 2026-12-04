@@ -146,6 +146,11 @@ public final class KineticRefreshStyle: RefreshableStyle {
     private let reduceMotionProvider: @MainActor () -> Bool
 
     /// 创建动感刷新样式。
+    ///
+    /// - Parameters:
+    ///   - extent: 控件沿滚动轴占用的尺寸，以点为单位。默认值为 82。
+    ///   - texts: 各状态的可见文本和无障碍描述。
+    ///   - palette: 轨迹、文案及背景的颜色。
     public init(
         extent: CGFloat = 82,
         texts: KineticRefreshTexts = KineticRefreshTexts(),
@@ -169,6 +174,7 @@ public final class KineticRefreshStyle: RefreshableStyle {
         self.reduceMotionProvider = reduceMotionProvider
     }
 
+    /// 为本次安装创建拥有独立视图的渲染器。
     public func makeRenderer() -> any RefreshableStyleRenderer {
         KineticRefreshRenderer(
             extent: extent,
@@ -193,7 +199,7 @@ private final class KineticRefreshRenderer: RefreshableStyleRenderer {
     private let reduceMotionProvider: @MainActor () -> Bool
     private let kineticView: KineticRefreshView
 
-    /// 创建动感刷新样式。
+    /// 创建用于一次安装的动感刷新渲染器。
     ///
     /// - Parameters:
     ///   - extent: 刷新视图沿滚动轴占用的尺寸。

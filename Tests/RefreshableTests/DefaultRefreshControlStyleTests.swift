@@ -57,7 +57,7 @@ struct DefaultRefreshControlStyleTests {
     @Test(
         "内置文案覆盖全部 edge 与 role",
         arguments: [
-            (RefreshableEdge.top, RefreshableRole.refresh, "下拉刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
+            (RefreshableEdge.top, RefreshableOperation.refresh, "下拉刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
             (.bottom, .refresh, "上拉刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
             (.leading, .refresh, "拖动刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
             (.trailing, .refresh, "拖动刷新", "释放刷新", "正在刷新...", "刷新完成", "刷新完成"),
@@ -69,7 +69,7 @@ struct DefaultRefreshControlStyleTests {
     )
     func builtInCopy(
         edge: RefreshableEdge,
-        role: RefreshableRole,
+        role: RefreshableOperation,
         idle: String,
         triggered: String,
         active: String,

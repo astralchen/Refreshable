@@ -4,10 +4,10 @@ v2 将刷新与加载更多统一成一组 UIKit 风格的 `UIScrollView` 方法
 
 ## 安装 session
 
-设置操作时明确指定语义 operation 与 edge：
+已有 `refreshable(_:for:style:options:action:)` 调用只需将方法名改为 `setRefreshOperation`。参数标签和尾随闭包的写法相同。
 
 ```swift
-scrollView.refreshable(
+scrollView.setRefreshOperation(
     .refresh,
     for: .top,
     style: headerStyle,
@@ -16,7 +16,7 @@ scrollView.refreshable(
     await viewModel.fetchLatest()
 }
 
-scrollView.refreshable(
+scrollView.setRefreshOperation(
     .loadMore,
     for: .bottom,
     style: footerStyle,
@@ -32,8 +32,8 @@ scrollView.refreshable(
 
 | v1 职责 | v2 写法 |
 |---|---|
-| 安装刷新 | `scrollView.refreshable(.refresh, for: ...)` |
-| 安装加载更多 | `scrollView.refreshable(.loadMore, for: ...)` |
+| 安装刷新 | `scrollView.setRefreshOperation(.refresh, for: ...)` |
+| 安装加载更多 | `scrollView.setRefreshOperation(.loadMore, for: ...)` |
 | 手动开始 | `scrollView.beginRefreshing(for:)` |
 | 手动结束 | `scrollView.endRefreshing(for:)` |
 | 查询状态 | `scrollView.refreshState(for:)` |

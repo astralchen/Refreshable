@@ -50,7 +50,7 @@
 - 提供 `RefreshableStyle` 配置/工厂协议和 `RefreshableStyleRenderer` 渲染协议
 - 同一 style 每次安装必须创建独立 renderer 和 UIView，避免多 scroll view 共享渲染状态
 - `RefreshableStyleContext` 由组件创建并提供状态与归一化拖动进度
-- 通过 `refreshable(_:for:style:options:action:)` 传入自定义样式
+- 通过 `setRefreshOperation(_:for:style:options:action:)` 传入自定义样式
 - 核心产品 `Refreshable` 保留默认 spinner、DefaultTop、DefaultBottom 和 SystemNative
 - Kinetic、Video 展示型样式由独立产品 `RefreshableStyles` 提供，并依赖核心产品
 
@@ -73,8 +73,8 @@ UITableView、UICollectionView 及任何 UIScrollView 子类均可使用。
 ## 4. 公开 API
 
 ```swift
-scrollView.refreshable(.refresh, for: .top, style: style, options: options) { await vm.fetch() }
-scrollView.refreshable(.loadMore, for: .bottom, style: style, options: options) { await vm.loadNext() }
+scrollView.setRefreshOperation(.refresh, for: .top, style: style, options: options) { await vm.fetch() }
+scrollView.setRefreshOperation(.loadMore, for: .bottom, style: style, options: options) { await vm.loadNext() }
 scrollView.refreshState(for: .top)
 scrollView.beginRefreshing(for: .top)
 scrollView.endRefreshing(for: .top)
@@ -114,7 +114,7 @@ func enableBuiltInRefreshText(on scrollView: UIScrollView) {
     let options = RefreshableOptions(
         textConfiguration: RefreshableTextConfiguration()
     )
-    scrollView.refreshable(
+    scrollView.setRefreshOperation(
         .refresh,
         for: .top,
         options: options
@@ -127,7 +127,7 @@ func overrideActiveText(on scrollView: UIScrollView) {
     let options = RefreshableOptions(
         textConfiguration: RefreshableTextConfiguration(active: "正在同步...")
     )
-    scrollView.refreshable(
+    scrollView.setRefreshOperation(
         .refresh,
         for: .top,
         options: options
@@ -140,7 +140,7 @@ func hideEndingText(on scrollView: UIScrollView) {
     let options = RefreshableOptions(
         textConfiguration: RefreshableTextConfiguration(ending: "")
     )
-    scrollView.refreshable(
+    scrollView.setRefreshOperation(
         .loadMore,
         for: .bottom,
         options: options
@@ -226,9 +226,9 @@ style.view 的 alpha 由组件自动管理，idle 时完全不可见，拖拽时
 `ClassicTopRefreshStyle`、`ClassicBottomLoadMoreStyle` 和 `SystemNativeRefreshStyle` 仍可显式传入，并保留原有行为：
 
 ```swift
-scrollView.refreshable(.refresh, for: .top, style: ClassicTopRefreshStyle()) {}
-scrollView.refreshable(.loadMore, for: .bottom, style: ClassicBottomLoadMoreStyle()) {}
-scrollView.refreshable(.refresh, for: .top, style: SystemNativeRefreshStyle()) {}
+scrollView.setRefreshOperation(.refresh, for: .top, style: ClassicTopRefreshStyle()) {}
+scrollView.setRefreshOperation(.loadMore, for: .bottom, style: ClassicBottomLoadMoreStyle()) {}
+scrollView.setRefreshOperation(.refresh, for: .top, style: SystemNativeRefreshStyle()) {}
 ```
 
 `RefreshableOptions.textConfiguration` 只供省略 `style:` 的统一默认控件使用。显式传入上述样式或任意自定义 `RefreshableStyle` 时，该字段不会改变样式行为。

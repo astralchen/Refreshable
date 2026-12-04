@@ -4,7 +4,7 @@ import UIKit
 final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataInsetProviding {
     let extent: CGFloat
     private let edge: RefreshableEdge
-    private let role: RefreshableRole
+    private let role: RefreshableOperation
     private let textConfiguration: RefreshableTextConfiguration?
     private let accessibilityEnvironmentProvider: @MainActor () -> RefreshStyleAccessibilityEnvironment
     private let accessibilityNotificationCenter: NotificationCenter?
@@ -26,7 +26,7 @@ final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataI
 
     init(
         edge: RefreshableEdge,
-        role: RefreshableRole,
+        role: RefreshableOperation,
         textConfiguration: RefreshableTextConfiguration?,
         accessibilityEnvironment: RefreshStyleAccessibilityEnvironment? = nil,
         accessibilityEnvironmentProvider: (@MainActor () -> RefreshStyleAccessibilityEnvironment)? = nil,
@@ -66,7 +66,7 @@ final class DefaultRefreshControlStyle: RefreshableStyle, RefreshableNoMoreDataI
 private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
     let view = UIView()
     private let edge: RefreshableEdge
-    private let role: RefreshableRole
+    private let role: RefreshableOperation
     private let textConfiguration: RefreshableTextConfiguration?
     private let extent: CGFloat
     private let accessibilityEnvironmentProvider: @MainActor () -> RefreshStyleAccessibilityEnvironment
@@ -80,7 +80,7 @@ private final class DefaultRefreshControlRenderer: RefreshableStyleRenderer {
 
     init(
         edge: RefreshableEdge,
-        role: RefreshableRole,
+        role: RefreshableOperation,
         textConfiguration: RefreshableTextConfiguration?,
         extent: CGFloat,
         accessibilityEnvironmentProvider: @escaping @MainActor () -> RefreshStyleAccessibilityEnvironment,

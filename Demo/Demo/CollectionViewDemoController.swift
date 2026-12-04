@@ -103,7 +103,7 @@ final class CollectionViewDemoController: UIViewController, UICollectionViewData
         )
         view.addSubview(collectionView)
 
-        collectionView.refreshable(
+        collectionView.setRefreshOperation(
             .refresh,
             for: .top,
             options: RefreshableOptions(
@@ -121,7 +121,7 @@ final class CollectionViewDemoController: UIViewController, UICollectionViewData
     }
 
     private func installBottomLoadMore() {
-        collectionView.refreshable(
+        collectionView.setRefreshOperation(
             .loadMore,
             for: .bottom,
             options: RefreshableOptions(

@@ -3,18 +3,53 @@ import UIKit
 
 /// 全屏视频流顶部下拉刷新文案。
 public struct VideoTopRefreshTexts: Equatable {
+    /// 操作空闲时显示的文本。
     public var idle: String
+
+    /// 拖动尚未达到触发距离时显示的文本。
     public var pulling: String
+
+    /// 达到触发距离并等待松手时显示的文本。
     public var triggered: String
+
+    /// 操作执行期间显示的文本。
     public var active: String
+
+    /// 控件收起时显示的文本。
     public var ending: String
+
+    /// 辅助功能用于标识视频刷新控件的标签。
     public var accessibilityLabel: String
+
+    /// 操作空闲时提供给辅助功能的状态描述。
     public var idleAccessibilityValue: String
+
+    /// 拖动尚未达到触发距离时提供给辅助功能的状态描述。
     public var pullingAccessibilityValue: String
+
+    /// 达到触发距离并等待松手时提供给辅助功能的状态描述。
     public var triggeredAccessibilityValue: String
+
+    /// 操作执行期间提供给辅助功能的状态描述。
     public var activeAccessibilityValue: String
+
+    /// 控件收起时提供给辅助功能的状态描述。
     public var endingAccessibilityValue: String
 
+    /// 创建视频刷新控件的显示文本和无障碍描述。
+    ///
+    /// - Parameters:
+    ///   - idle: 操作空闲时显示的文本。
+    ///   - pulling: 拖动尚未达到触发距离时显示的文本。
+    ///   - triggered: 达到触发距离并等待松手时显示的文本。
+    ///   - active: 操作执行期间显示的文本。
+    ///   - ending: 控件收起时显示的文本。
+    ///   - accessibilityLabel: 辅助功能用于标识视频刷新控件的标签。
+    ///   - idleAccessibilityValue: 操作空闲时提供给辅助功能的状态描述。
+    ///   - pullingAccessibilityValue: 拖动尚未达到触发距离时提供给辅助功能的状态描述。
+    ///   - triggeredAccessibilityValue: 达到触发距离并等待松手时提供给辅助功能的状态描述。
+    ///   - activeAccessibilityValue: 操作执行期间提供给辅助功能的状态描述。
+    ///   - endingAccessibilityValue: 控件收起时提供给辅助功能的状态描述。
     public init(
         idle: String = "继续下拉刷新视频",
         pulling: String = "继续下拉刷新视频",
@@ -44,20 +79,61 @@ public struct VideoTopRefreshTexts: Equatable {
 
 /// 全屏视频流底部上拉加载文案。
 public struct VideoBottomLoadMoreTexts: Equatable {
+    /// 操作空闲时显示的文本。
     public var idle: String
+
+    /// 拖动尚未达到触发距离时显示的文本。
     public var pulling: String
+
+    /// 达到触发距离并等待松手时显示的文本。
     public var triggered: String
+
+    /// 操作执行期间显示的文本。
     public var active: String
+
+    /// 控件收起时显示的文本。
     public var ending: String
+
+    /// 已加载最后一页时显示的文本。
     public var noMoreData: String
+
+    /// 辅助功能用于标识视频加载更多控件的标签。
     public var accessibilityLabel: String
+
+    /// 操作空闲时提供给辅助功能的状态描述。
     public var idleAccessibilityValue: String
+
+    /// 拖动尚未达到触发距离时提供给辅助功能的状态描述。
     public var pullingAccessibilityValue: String
+
+    /// 达到触发距离并等待松手时提供给辅助功能的状态描述。
     public var triggeredAccessibilityValue: String
+
+    /// 操作执行期间提供给辅助功能的状态描述。
     public var activeAccessibilityValue: String
+
+    /// 控件收起时提供给辅助功能的状态描述。
     public var endingAccessibilityValue: String
+
+    /// 已加载最后一页时提供给辅助功能的状态描述。
     public var noMoreDataAccessibilityValue: String
 
+    /// 创建视频加载更多控件的显示文本和无障碍描述。
+    ///
+    /// - Parameters:
+    ///   - idle: 操作空闲时显示的文本。
+    ///   - pulling: 拖动尚未达到触发距离时显示的文本。
+    ///   - triggered: 达到触发距离并等待松手时显示的文本。
+    ///   - active: 操作执行期间显示的文本。
+    ///   - ending: 控件收起时显示的文本。
+    ///   - noMoreData: 已加载最后一页时显示的文本。
+    ///   - accessibilityLabel: 辅助功能用于标识视频加载更多控件的标签。
+    ///   - idleAccessibilityValue: 操作空闲时提供给辅助功能的状态描述。
+    ///   - pullingAccessibilityValue: 拖动尚未达到触发距离时提供给辅助功能的状态描述。
+    ///   - triggeredAccessibilityValue: 达到触发距离并等待松手时提供给辅助功能的状态描述。
+    ///   - activeAccessibilityValue: 操作执行期间提供给辅助功能的状态描述。
+    ///   - endingAccessibilityValue: 控件收起时提供给辅助功能的状态描述。
+    ///   - noMoreDataAccessibilityValue: 已加载最后一页时提供给辅助功能的状态描述。
     public init(
         idle: String = "继续上拉加载视频",
         pulling: String = "继续上拉加载视频",
@@ -89,17 +165,24 @@ public struct VideoBottomLoadMoreTexts: Equatable {
     }
 }
 
-/// 全屏视频流顶部 overlay 下拉刷新样式。
+/// 全屏视频流顶部的下拉刷新样式。配合 `.overlay` 展示可让指示器浮在视频上方。
 @MainActor
 public final class VideoTopRefreshStyle: RefreshableStyle {
+    /// 控件沿滚动轴占用的尺寸，以点为单位。
     public let extent: CGFloat
     private let texts: VideoTopRefreshTexts
 
+    /// 创建用于视频流顶部的控件样式。
+    ///
+    /// - Parameters:
+    ///   - extent: 控件沿滚动轴占用的尺寸，以点为单位。默认值为 44。
+    ///   - texts: 控件各状态的可见文本和无障碍描述。
     public init(extent: CGFloat = 44, texts: VideoTopRefreshTexts = VideoTopRefreshTexts()) {
         self.extent = extent
         self.texts = texts
     }
 
+    /// 为本次安装创建拥有独立视图的渲染器。
     public func makeRenderer() -> any RefreshableStyleRenderer {
         VideoTopRefreshRenderer(extent: extent, texts: texts)
     }
@@ -149,17 +232,24 @@ private final class VideoTopRefreshRenderer: RefreshableStyleRenderer {
     }
 }
 
-/// 全屏视频流底部 overlay 上拉加载样式。
+/// 全屏视频流底部的加载更多样式。配合 `.overlay` 展示可让指示器浮在视频上方。
 @MainActor
 public final class VideoBottomLoadMoreStyle: RefreshableStyle {
+    /// 控件沿滚动轴占用的尺寸，以点为单位。
     public let extent: CGFloat
     private let texts: VideoBottomLoadMoreTexts
 
+    /// 创建用于视频流底部的控件样式。
+    ///
+    /// - Parameters:
+    ///   - extent: 控件沿滚动轴占用的尺寸，以点为单位。默认值为 76。
+    ///   - texts: 控件各状态的可见文本和无障碍描述。
     public init(extent: CGFloat = 76, texts: VideoBottomLoadMoreTexts = VideoBottomLoadMoreTexts()) {
         self.extent = extent
         self.texts = texts
     }
 
+    /// 为本次安装创建拥有独立视图的渲染器。
     public func makeRenderer() -> any RefreshableStyleRenderer {
         VideoBottomLoadMoreRenderer(extent: extent, texts: texts)
     }

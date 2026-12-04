@@ -28,6 +28,7 @@ final class DefaultRefreshControlPreviewController: UIViewController {
     )
 
     private var selectedState: RefreshState = .idle
+    private var previewCompletion: AsyncStream<Void>.Continuation?
     private var needsBoundaryPosition = true
     private var boundaryPositionGeneration = 0
 
@@ -225,15 +226,26 @@ final class DefaultRefreshControlPreviewController: UIViewController {
                 self?.updateStatus()
             }
         )
-        let actionDuration = previewActionDurationNanoseconds
+        // UI 测试在读取指示器后放行模拟请求，控件仍由真实 action 返回后自动收起。
+        let completion = ProcessInfo.processInfo.arguments.contains("-waitForPreviewCompletion")
+            ? AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            : nil
+        previewCompletion?.finish()
+        previewCompletion = completion?.continuation
+        let completionStream = completion?.stream
 
         let operation: RefreshableOperation = selectedRole == .refresh ? .refresh : .loadMore
-        canvas.refreshable(
+        canvas.setRefreshOperation(
             operation,
             for: selectedEdge,
             options: options
         ) {
-            try? await Task.sleep(nanoseconds: actionDuration)
+            if let completionStream {
+                var iterator = completionStream.makeAsyncIterator()
+                _ = await iterator.next()
+            } else {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+            }
         }
 
         noMoreDataButton.isEnabled = selectedRole == .loadMore
@@ -244,15 +256,10 @@ final class DefaultRefreshControlPreviewController: UIViewController {
         view.setNeedsLayout()
     }
 
-    private var previewActionDurationNanoseconds: UInt64 {
-        let environmentValue = ProcessInfo.processInfo.environment[
-            "DefaultRefreshPreview.UITestActionDuration"
-        ]
-        let seconds = environmentValue.flatMap(Double.init) ?? 1.2
-        return UInt64(max(seconds, 0) * 1_000_000_000)
-    }
-
     private func updateStatus() {
+        if previewCompletion != nil {
+            triggerButton.setTitle(selectedState.isActive ? "完成请求" : "手动触发", for: .normal)
+        }
         statusLabel.text = "\(edgeTitle) · \(roleTitle) · \(stateTitle)"
         statusLabel.accessibilityValue = visibleDefaultIndicatorText
     }
@@ -326,6 +333,10 @@ final class DefaultRefreshControlPreviewController: UIViewController {
     }
 
     @objc private func triggerSelectedComponent() {
+        if let previewCompletion, selectedState.isActive {
+            previewCompletion.yield(())
+            return
+        }
         canvas.beginRefreshing(for: selectedEdge)
         updateStatus()
     }

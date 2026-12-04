@@ -1,9 +1,16 @@
 import ObjectiveC
 import UIKit
 
-/// 安装在语义边缘上的刷新操作类型。
+/// 指定滚动视图触发操作时，是刷新当前内容还是加载更多内容。
+///
+/// 两种操作都可以配置在任一边缘。调用 `setRefreshOperation(_:for:style:options:action:)` 时，
+/// 用 `for:` 指定边缘，在 `action` 闭包中获取数据并更新界面。
 public enum RefreshableOperation: Sendable, Equatable {
+    /// 获取最新数据以更新当前内容，例如下拉刷新列表。
     case refresh
+
+    /// 加载后续内容，例如获取列表的下一页。到达最后一页时，可调用
+    /// `markNoMoreData(for:)` 暂停该边缘的加载，直到调用 `resetNoMoreData(for:)` 恢复。
     case loadMore
 }
 
@@ -36,15 +43,14 @@ final class RefreshableCoordinator {
         guard let scrollView else { return }
         // 观察集合只在第一个 session 安装时启动，之后由 coordinator 统一分发快照。
         attach(to: scrollView)
-        let role: RefreshableRole = operation == .refresh ? .refresh : .loadMore
         let resolvedStyle = style ?? DefaultRefreshControlStyle(
             edge: edge,
-            role: role,
+            role: operation,
             textConfiguration: options.textConfiguration
         )
         let component = EdgeRefreshComponent(
             edge: edge,
-            role: role,
+            role: operation,
             style: resolvedStyle,
             options: options,
             usesExternalObservation: true,

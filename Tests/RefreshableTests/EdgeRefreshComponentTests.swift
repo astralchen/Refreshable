@@ -6,14 +6,14 @@ import UIKit
 @MainActor
 struct EdgeRefreshComponentTests {
 
-    @Test("refreshable(edge: .leading) 在 LTR 下安装到左侧")
+    @Test("在 LTR 下为 leading 设置刷新操作会将控件安装到左侧")
     func leadingRefreshInstallsOnLeftInLTR() throws {
         let scrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         scrollView.semanticContentAttribute = .forceLeftToRight
         scrollView.contentSize = CGSize(width: 1000, height: 480)
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .leading,
             style: style,
@@ -38,7 +38,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentInset = UIEdgeInsets(top: 20, left: 6, bottom: 12, right: 8)
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .leading,
             style: style,
@@ -64,7 +64,7 @@ struct EdgeRefreshComponentTests {
         let style = MockStyle(extent: 48)
         let expectedOffsetX = CGFloat(1000 - 320 + 10 + 48)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .trailing,
             style: style,
@@ -97,7 +97,7 @@ struct EdgeRefreshComponentTests {
         let style = MockStyle(extent: 54)
         let expectedOffsetY = CGFloat(2000 - 667 + 12 + 83 + 54)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .bottom,
             style: style,
@@ -119,7 +119,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentOffset.y = 2000 - 667 + 12 + 83
         scrollView.isDraggingOverride = true
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .bottom,
             style: MockStyle(extent: 54),
@@ -143,8 +143,8 @@ struct EdgeRefreshComponentTests {
         let leadingStyle = MockStyle(extent: 54)
         let trailingStyle = MockStyle(extent: 54)
 
-        scrollView.refreshable(.refresh, for: .leading, style: leadingStyle) {}
-        scrollView.refreshable(.loadMore, for: .trailing, style: trailingStyle) {}
+        scrollView.setRefreshOperation(.refresh, for: .leading, style: leadingStyle) {}
+        scrollView.setRefreshOperation(.loadMore, for: .trailing, style: trailingStyle) {}
 
         let leadingHost = try #require(leadingStyle.view.superview)
         let trailingHost = try #require(trailingStyle.view.superview)
@@ -165,7 +165,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentSize = CGSize(width: 900, height: 1_200)
         let style = MockStyle(extent: 72)
 
-        scrollView.refreshable(.refresh, for: edge, style: style) {}
+        scrollView.setRefreshOperation(.refresh, for: edge, style: style) {}
         scrollView.contentOffset = CGPoint(x: 0, y: 360)
         scrollView.refreshableCoordinator.component(for: edge)?.scrollViewDidScroll(contentOffset: scrollView.contentOffset)
 
@@ -191,13 +191,13 @@ struct EdgeRefreshComponentTests {
         leadingStyle.rendererLayoutMargins = preservedMargins
         trailingStyle.rendererLayoutMargins = preservedMargins
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .leading,
             style: leadingStyle,
             options: RefreshableOptions(animationDuration: 0, automaticallyEnds: false)
         ) {}
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .trailing,
             style: trailingStyle,
@@ -237,13 +237,13 @@ struct EdgeRefreshComponentTests {
         leadingStyle.rendererLayoutMargins = preservedMargins
         trailingStyle.rendererLayoutMargins = preservedMargins
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .leading,
             style: leadingStyle,
             options: RefreshableOptions(triggerDistance: 54, animationDuration: 0, automaticallyEnds: false)
         ) {}
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .trailing,
             style: trailingStyle,
@@ -279,7 +279,7 @@ struct EdgeRefreshComponentTests {
         let preservedMargins = UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4)
         style.rendererLayoutMargins = preservedMargins
 
-        scrollView.refreshable(.refresh, for: .leading, style: style) {}
+        scrollView.setRefreshOperation(.refresh, for: .leading, style: style) {}
 
         let hostView = try #require(style.view.superview)
         #expect(hostView !== scrollView)
@@ -300,7 +300,7 @@ struct EdgeRefreshComponentTests {
             placement: RefreshablePlacement(contentSpacing: 12)
         )
 
-        scrollView.refreshable(.refresh, for: .leading, style: style, options: options) {}
+        scrollView.setRefreshOperation(.refresh, for: .leading, style: style, options: options) {}
         let hostView = try #require(style.view.superview)
 
         #expect(hostView.frame == CGRect(x: -66, y: 0, width: 844, height: 390))
@@ -323,7 +323,7 @@ struct EdgeRefreshComponentTests {
             placement: RefreshablePlacement(outerSpacing: 12)
         )
 
-        scrollView.refreshable(.refresh, for: .leading, style: style, options: options) {}
+        scrollView.setRefreshOperation(.refresh, for: .leading, style: style, options: options) {}
         let hostView = try #require(style.view.superview)
 
         #expect(hostView.frame == CGRect(x: -66, y: 0, width: 844, height: 390))
@@ -347,7 +347,7 @@ struct EdgeRefreshComponentTests {
             placement: RefreshablePlacement(contentSpacing: 8, outerSpacing: 12)
         )
 
-        scrollView.refreshable(.loadMore, for: .trailing, style: style, options: options) {}
+        scrollView.setRefreshOperation(.loadMore, for: .trailing, style: style, options: options) {}
         let hostView = try #require(style.view.superview)
 
         #expect(hostView.frame == CGRect(x: 830, y: 0, width: 844, height: 390))
@@ -371,7 +371,7 @@ struct EdgeRefreshComponentTests {
             placement: RefreshablePlacement(contentSpacing: 12, crossAxisInset: 20)
         )
 
-        scrollView.refreshable(.refresh, for: .top, style: style, options: options) {}
+        scrollView.setRefreshOperation(.refresh, for: .top, style: style, options: options) {}
         let hostView = try #require(style.view.superview)
 
         #expect(hostView.frame == CGRect(x: 0, y: -56, width: 320, height: 56))
@@ -401,7 +401,7 @@ struct EdgeRefreshComponentTests {
                 presentation: presentation,
                 overlayAnchor: anchor
             )
-            scrollView.refreshable(edge == .top ? .refresh : .loadMore, for: edge, style: style, options: options) {}
+            scrollView.setRefreshOperation(edge == .top ? .refresh : .loadMore, for: edge, style: style, options: options) {}
 
             let frame = style.view.convert(style.view.bounds, to: scrollView)
             #expect(frame.minX == scrollView.bounds.minX + 52)
@@ -424,7 +424,7 @@ struct EdgeRefreshComponentTests {
         scrollView.isDraggingOverride = true
         let style = MockStyle(extent: 130)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .leading,
             style: style,
@@ -449,7 +449,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentSize = CGSize(width: 1000, height: 480)
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .leading,
             style: style,
@@ -473,7 +473,7 @@ struct EdgeRefreshComponentTests {
         scrollView.isDraggingOverride = true
         let style = MockStyle(extent: 130)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .leading,
             style: style,
@@ -505,7 +505,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentOffset.y = 732
         let style = MockStyle(extent: 76)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .bottom,
             style: style,
@@ -532,7 +532,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentInset.top = 8
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: style,
@@ -564,7 +564,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentOffset = CGPoint(x: 0, y: 844)
         let style = MockStyle(extent: 76)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .bottom,
             style: style,
@@ -598,7 +598,7 @@ struct EdgeRefreshComponentTests {
         scrollView.isDraggingOverride = true
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: style,
@@ -626,7 +626,7 @@ struct EdgeRefreshComponentTests {
         scrollView.isDraggingOverride = true
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: style,
@@ -656,7 +656,7 @@ struct EdgeRefreshComponentTests {
         scrollView.automaticInsetAdjustment.top = 96
         scrollView.contentOffset = CGPoint(x: 17, y: -104)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: MockStyle(extent: 44),
@@ -686,7 +686,7 @@ struct EdgeRefreshComponentTests {
         scrollView.automaticInsetAdjustment.top = 96
         scrollView.contentOffset = CGPoint(x: 17, y: -104)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: MockStyle(extent: 44),
@@ -720,7 +720,7 @@ struct EdgeRefreshComponentTests {
         scrollView.automaticInsetAdjustment.top = 96
         scrollView.contentOffset = CGPoint(x: 17, y: -104)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: MockStyle(extent: 44),
@@ -753,7 +753,7 @@ struct EdgeRefreshComponentTests {
         scrollView.isDraggingOverride = true
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: style,
@@ -783,7 +783,7 @@ struct EdgeRefreshComponentTests {
         scrollView.isDraggingOverride = true
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: style,
@@ -807,7 +807,7 @@ struct EdgeRefreshComponentTests {
         let scrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         let style = MockStyle()
 
-        scrollView.refreshable(.refresh, for: .leading, style: style) {}
+        scrollView.setRefreshOperation(.refresh, for: .leading, style: style) {}
         scrollView.markNoMoreData(for: .leading)
 
         #expect(scrollView.refreshState(for: .leading) == .idle)
@@ -822,8 +822,8 @@ struct EdgeRefreshComponentTests {
         let leadingStyle = MockStyle(extent: 40)
         let trailingStyle = MockStyle(extent: 50)
 
-        scrollView.refreshable(.refresh, for: .leading, style: leadingStyle) {}
-        scrollView.refreshable(.loadMore, for: .trailing, style: trailingStyle) {}
+        scrollView.setRefreshOperation(.refresh, for: .leading, style: leadingStyle) {}
+        scrollView.setRefreshOperation(.loadMore, for: .trailing, style: trailingStyle) {}
 
         let leadingHost = try #require(leadingStyle.view.superview)
         let trailingHost = try #require(trailingStyle.view.superview)
@@ -840,7 +840,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentSize = CGSize(width: 800, height: 480)
         let style = MockStyle(extent: 54)
 
-        scrollView.refreshable(.refresh, for: .leading, style: style) {}
+        scrollView.setRefreshOperation(.refresh, for: .leading, style: style) {}
         let hostView = try #require(style.view.superview)
 
         scrollView.removeRefreshable(for: .leading)
@@ -856,7 +856,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentInset = UIEdgeInsets(top: 20, left: 6, bottom: 12, right: 8)
         let style = MockStyle(extent: 44)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .leading,
             style: style,
@@ -885,13 +885,13 @@ struct EdgeRefreshComponentTests {
         let topStyle = MockStyle()
         let trailingStyle = MockStyle()
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             style: topStyle,
             options: RefreshableOptions(animationDuration: 0, automaticallyEnds: false)
         ) {}
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .trailing,
             style: trailingStyle,
@@ -922,7 +922,7 @@ struct EdgeRefreshComponentTests {
         scrollView.contentSize = CGSize(width: 100, height: 480)
         scrollView.isDraggingOverride = true
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .trailing,
             style: MockStyle(),
@@ -931,7 +931,7 @@ struct EdgeRefreshComponentTests {
         scrollView.refreshableCoordinator.component(for: .trailing)?.scrollViewDidScroll(contentOffset: CGPoint(x: 200, y: 0))
         #expect(scrollView.refreshState(for: .trailing) == .idle)
 
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .loadMore,
             for: .trailing,
             style: MockStyle(),

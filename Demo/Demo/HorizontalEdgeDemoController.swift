@@ -248,7 +248,7 @@ final class HorizontalEdgeDemoController: UIViewController, UICollectionViewData
     }
 
     private func installEdgeControls() {
-        collectionView.refreshable(
+        collectionView.setRefreshOperation(
             .refresh,
             for: .leading
         ) { [weak self] in
@@ -262,7 +262,7 @@ final class HorizontalEdgeDemoController: UIViewController, UICollectionViewData
             }
         }
 
-        collectionView.refreshable(
+        collectionView.setRefreshOperation(
             .loadMore,
             for: .trailing,
             options: RefreshableOptions(allowsLoadMoreWhenContentFits: true)

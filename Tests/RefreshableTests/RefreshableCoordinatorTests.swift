@@ -11,6 +11,22 @@ struct RefreshableCoordinatorTests {
         #expect(scrollView.refreshableCoordinator === scrollView.refreshableCoordinator)
     }
 
+    @Test("未配置时查询和控制边缘不会创建协调器")
+    func unconfiguredEdgesDoNotAllocateCoordinator() {
+        let scrollView = UIScrollView()
+        #expect(scrollView.refreshState(for: .top) == .idle)
+        scrollView.beginRefreshing(for: .top)
+        scrollView.endRefreshing(for: .top)
+        scrollView.setRefreshableEnabled(false, for: .top)
+        scrollView.markNoMoreData(for: .bottom)
+        scrollView.resetNoMoreData(for: .bottom)
+        scrollView.removeRefreshable(for: .top)
+        #expect(scrollView.installedRefreshableCoordinator == nil)
+
+        scrollView.setRefreshOperation(.refresh, for: .top) {}
+        #expect(scrollView.installedRefreshableCoordinator != nil)
+    }
+
     @Test("four edge sessions share one observation set")
     func fourEdgesShareObservationSet() {
         let scrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: 844, height: 390))
@@ -83,7 +99,7 @@ struct RefreshableCoordinatorTests {
     @Test("UIScrollView API controls an operation by edge")
     func publicOperationControls() {
         let scrollView = UIScrollView()
-        scrollView.refreshable(
+        scrollView.setRefreshOperation(
             .refresh,
             for: .top,
             options: RefreshableOptions(animationDuration: 0, automaticallyEnds: false)

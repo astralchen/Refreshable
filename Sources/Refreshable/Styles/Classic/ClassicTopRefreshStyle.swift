@@ -35,6 +35,7 @@ public final class ClassicTopRefreshStyle: RefreshableStyle {
         self.accessibilityEnvironment = accessibilityEnvironment
     }
 
+    /// 为本次安装创建拥有独立视图的渲染器。
     public func makeRenderer() -> any RefreshableStyleRenderer {
         ClassicTopRefreshRenderer(
             extent: extent,

@@ -9,7 +9,7 @@ final class RefreshMachineDriver {
     var action: (@Sendable () async -> Void)?
 
     init(
-        role: RefreshableRole,
+        role: RefreshableOperation,
         automaticallyEnds: Bool,
         action: @escaping @Sendable () async -> Void
     ) {
@@ -44,14 +44,11 @@ final class RefreshMachineDriver {
         let action = action
 
         currentTask = Task { [weak self, action] in
-            guard let action else { return }
+            // 操作可能在当前主线程调用结束前被移除，此时任务尚未开始执行业务闭包。
+            guard !Task.isCancelled, let action else { return }
             await action()
-            guard !Task.isCancelled else { return }
-            await MainActor.run {
-                // completion 仍带着启动时的 generation，由上层 reducer 再次校验有效性。
-                guard !Task.isCancelled, self != nil else { return }
-                completion(generation)
-            }
+            guard !Task.isCancelled, self != nil else { return }
+            completion(generation)
         }
     }
 

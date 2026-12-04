@@ -40,7 +40,7 @@ private enum RefreshMachinePhase: Equatable {
 }
 
 struct RefreshEventReducer {
-    private let role: RefreshableRole
+    private let role: RefreshableOperation
     private let automaticallyEnds: Bool
 
     private var phase: RefreshMachinePhase = .idle
@@ -51,7 +51,7 @@ struct RefreshEventReducer {
     private var nextActionGeneration: UInt = 0
     private var activeActionGeneration: UInt?
 
-    init(role: RefreshableRole, automaticallyEnds: Bool) {
+    init(role: RefreshableOperation, automaticallyEnds: Bool) {
         self.role = role
         self.automaticallyEnds = automaticallyEnds
     }

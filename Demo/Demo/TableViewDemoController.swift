@@ -137,7 +137,7 @@ final class TableViewDemoController: UIViewController, UITableViewDataSource {
             animationDuration: 0.32
         )
 
-        tableView.refreshable(
+        tableView.setRefreshOperation(
             .refresh,
             for: .top,
             options: refreshOptions
@@ -152,7 +152,7 @@ final class TableViewDemoController: UIViewController, UITableViewDataSource {
             placement: RefreshablePlacement(contentSpacing: 6)
         )
 
-        tableView.refreshable(
+        tableView.setRefreshOperation(
             .loadMore,
             for: .bottom,
             options: loadMoreOptions

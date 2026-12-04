@@ -18,11 +18,6 @@ public enum RefreshableEdge: Sendable, CaseIterable, Hashable {
     case trailing
 }
 
-enum RefreshableRole: Sendable, Equatable {
-    case refresh
-    case loadMore
-}
-
 enum RefreshableAxis: Sendable {
     case vertical
     case horizontal

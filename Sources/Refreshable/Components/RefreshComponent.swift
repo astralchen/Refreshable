@@ -63,7 +63,7 @@ final class RefreshComponent: NSObject {
     private var deferredEffectEvents: [RefreshEvent] = []
 
     init(
-        role: RefreshableRole,
+        role: RefreshableOperation,
         style: any RefreshableStyle,
         options: RefreshableOptions = RefreshableOptions(),
         usesExternalObservation: Bool = false,

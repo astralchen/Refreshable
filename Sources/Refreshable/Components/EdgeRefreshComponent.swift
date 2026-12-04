@@ -5,7 +5,7 @@ import UIKit
 final class EdgeRefreshComponent: NSObject, RefreshComponentEffects {
 
     let edge: RefreshableEdge
-    let role: RefreshableRole
+    let role: RefreshableOperation
     private var runtime: RefreshComponent!
     private let presentationDriver: EdgePresentationDriver
     private var insetCoordinator: RefreshableInsetCoordinator? {
@@ -58,7 +58,7 @@ final class EdgeRefreshComponent: NSObject, RefreshComponentEffects {
 
     init(
         edge: RefreshableEdge,
-        role: RefreshableRole,
+        role: RefreshableOperation,
         style: any RefreshableStyle,
         options: RefreshableOptions = RefreshableOptions(),
         usesExternalObservation: Bool = false,
@@ -308,34 +308,9 @@ final class EdgeRefreshComponent: NSObject, RefreshComponentEffects {
 
     // MARK: - 几何布局
 
-    private var displayExtent: CGFloat {
-        styleExtent
-    }
-
-    private var resolvedPlacement: RefreshablePlacement {
-        resolvedOptions.placement
-    }
-
-    private var sanitizedContentSpacing: CGFloat {
-        let rawValue = resolvedPlacement.contentSpacing
-        guard rawValue.isFinite else { return 0 }
-        return max(rawValue, 0)
-    }
-
-    private var sanitizedOuterSpacing: CGFloat {
-        let rawValue = resolvedPlacement.outerSpacing
-        guard rawValue.isFinite else { return 0 }
-        return max(rawValue, 0)
-    }
-
-    private var sanitizedCrossAxisInset: CGFloat {
-        let rawValue = resolvedPlacement.crossAxisInset
-        guard rawValue.isFinite else { return 0 }
-        return max(rawValue, 0)
-    }
-
     private var reservedExtent: CGFloat {
-        sanitizedOuterSpacing + displayExtent + sanitizedContentSpacing
+        let placement = resolvedOptions.placement
+        return placement.outerSpacing + styleExtent + placement.contentSpacing
     }
 
     private var shouldReserveInsetForCurrentState: Bool {
@@ -485,17 +460,13 @@ final class EdgeRefreshComponent: NSObject, RefreshComponentEffects {
     private func automaticTriggerDistance(in scrollView: UIScrollView) -> CGFloat? {
         guard let configuredDistance = resolvedOptions.automaticTriggerDistance else { return nil }
 
-        let rawValue: CGFloat
         switch configuredDistance {
         case .default:
             guard role == .loadMore, edge.physicalEdge(in: scrollView) == .bottom else { return nil }
-            rawValue = 0
+            return 0
         case .distance(let value):
-            rawValue = value
+            return value
         }
-
-        guard rawValue.isFinite, rawValue >= 0 else { return nil }
-        return rawValue
     }
 
     private func distanceToAutomaticTriggerEdge(in scrollView: UIScrollView, contentOffset: CGPoint) -> CGFloat {
@@ -653,8 +624,8 @@ final class EdgeRefreshComponent: NSObject, RefreshComponentEffects {
             boundaryAdjustment: contentBoundaryInsetAdjustment(in: scrollView),
             automaticAdjustment: automaticInsetAdjustment(in: scrollView),
             safeAreaInsets: scrollView.safeAreaInsets,
-            displayExtent: displayExtent,
-            placement: resolvedPlacement
+            displayExtent: styleExtent,
+            placement: resolvedOptions.placement
         )
     }
 
